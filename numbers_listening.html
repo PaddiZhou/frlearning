@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>法语数字听力专项特训版 (0–100 · 70–99 · 电话 · 考场听写)</title>
+  <script src="./assets/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --background: #f8fafc; --foreground: #0f172a; --card: #ffffff;
+      --secondary: #f1f5f9; --muted-foreground: #475569; --border: #e2e8f0;
+      --primary: #2563eb; --primary-foreground: #ffffff;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0b1120; --foreground: #f1f5f9; --card: #111827;
+        --secondary: #1e293b; --muted-foreground: #94a3b8; --border: #1f2937;
+        --primary: #3b82f6; --primary-foreground: #ffffff;
+      }
+    }
+    
+    .spk {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 10px; border-radius: 8px;
+      background: var(--secondary); color: var(--foreground);
+      border: 1px solid var(--border); cursor: pointer;
+      font-weight: 600; font-size: 13px; transition: all 0.14s ease;
+    }
+    .spk:hover { border-color: var(--primary); transform: translateY(-1px); }
+    .spk.playing { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .opt-card {
+      padding: 14px; border-radius: 12px; cursor: pointer;
+      background: var(--secondary); border: 2px solid var(--border);
+      text-align: center; font-size: 22px; font-weight: 800;
+      transition: all 0.14s ease;
+    }
+    .opt-card:hover { border-color: var(--primary); transform: translateY(-1px); }
+    .opt-ok { border-color: #16a34a !important; background: rgba(22,163,74,0.14) !important; }
+    .opt-bad { border-color: #dc2626 !important; background: rgba(220,38,38,0.12) !important; }
+
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased">
+  <div class="bg-[var(--secondary)] border-b border-[var(--border)] px-4 py-1.5 text-xs flex flex-wrap items-center justify-center gap-2.5">
+    <a href="./index.html" class="underline hover:text-[var(--primary)]">🏠 云端总入口</a>
+    <span>·</span>
+    <a href="./eval2.html" class="underline hover:text-[var(--primary)]">🎯 Éval 2 (L6–11)</a>
+    <span>·</span>
+    <a href="./eval1.html" class="underline hover:text-[var(--primary)]">📘 Éval 1 (L0–5)</a>
+    <span>·</span>
+    <span class="font-bold text-[var(--primary)]">🔢 数字听力</span>
+    <span>·</span>
+    <a href="./exam.html" class="underline hover:text-[var(--primary)]">📝 冲刺三卷</a>
+  </div>
+
+  <header class="sticky top-0 z-40 bg-[var(--card)] border-b border-[var(--border)] px-4 py-3 shadow-sm">
+    <div class="max-w-4xl mx-auto space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h1 class="text-base font-bold">🔢 法语数字听力专项特训版 (0–100 · 70–99 · 电话 · 考场听写)</h1>
+          <p class="text-xs text-[var(--muted-foreground)]">男女双考官巴黎原声 (Denise &amp; Henri) · 专攻 60/70、80/90、13–16/30–60 易混陷阱</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <select id="voicePref" class="bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2 py-1.5 text-xs outline-none">
+            <option value="mix" selected>🎙️ 男女随机混合</option>
+            <option value="F">👩 女声 (Denise)</option>
+            <option value="M">👨 男声 (Henri)</option>
+          </select>
+          <select id="rateSelect" class="bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2 py-1.5 text-xs outline-none">
+            <option value="1" selected>1.0x 原速</option>
+            <option value="0.85">0.85x 清晰</option>
+            <option value="0.72">0.72x 慢速</option>
+          </select>
+          <span id="globalStats" class="px-2.5 py-1 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] font-bold">正确 0 / 0 · 连胜 0</span>
+        </div>
+      </div>
+
+      <nav id="modeTabs" class="flex gap-1.5 overflow-x-auto">
+        <button data-tab="tab-mc" class="tbtn whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">⚡ 极速辨音四选一</button>
+        <button data-tab="tab-dict" class="tbtn whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-semibold bg-[var(--secondary)] text-[var(--muted-foreground)]">⌨️ 盲听听写 (数字/整句)</button>
+        <button data-tab="tab-phone" class="tbtn whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-semibold bg-[var(--secondary)] text-[var(--muted-foreground)]">📞 无限法国电话听写</button>
+        <button data-tab="tab-exam10" class="tbtn whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-semibold bg-[var(--secondary)] text-[var(--muted-foreground)]">🎙️ 考场10题连播(纸笔)</button>
+        <button data-tab="tab-pairs" class="tbtn whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-semibold bg-[var(--secondary)] text-[var(--muted-foreground)]">🆚 易混对比 &amp; 错题本</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto p-4 space-y-4 pb-16">
+
+    <!-- ① 极速辨音四选一 -->
+    <section id="tab-mc" class="panel active space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold">⚡ 极速辨音四选一（专克 60 vs 70 / 80 vs 90 / 13–16 vs 30–60）</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">点击播放后快速选出听到的数字（支持键盘 <code>1–4</code> 秒选、<code>R</code> 重听、<code>Enter</code> 下一题）</p>
+          </div>
+          <select id="mcPool" onchange="nextMc()" class="bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-xs">
+            <option value="60_99" selected>🔥 60–99 进制地狱模式</option>
+            <option value="teens_tens">13–16 vs 30–60 鼻音混淆</option>
+            <option value="all">0–100 综合智能干扰</option>
+          </select>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="playMc(1)" class="px-4 py-2 rounded-lg text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)]">🔊 播放音频 (R)</button>
+          <button onclick="playMc(0.75)" class="px-3 py-2 rounded-lg text-xs font-medium bg-[var(--secondary)] border border-[var(--border)]">🐢 慢速听</button>
+          <button onclick="nextMc(true)" class="px-3 py-2 rounded-lg text-xs font-medium bg-[var(--secondary)] border border-[var(--border)]">⏭ 下一题并播音</button>
+        </div>
+
+        <div id="mcGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+        <div id="mcFeedback" class="text-xs font-semibold text-[var(--muted-foreground)]">👆 点击「播放音频」开始第一题！</div>
+        <div id="mcCompareRow" class="flex flex-wrap gap-2"></div>
+      </div>
+    </section>
+
+    <!-- ② 盲听听写（数字与语境整句） -->
+    <section id="tab-dict" class="panel space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold">⌨️ 数字 &amp; 考试语境整句盲听听写</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">输入听到的阿拉伯数字并按 <code>Enter</code> 核对；连按两次 <code>Enter</code> 自动跳下一题并播音</p>
+          </div>
+          <select id="dictPool" onchange="nextDict(false)" class="bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-xs">
+            <option value="hard70" selected>🔥 70–99 重点突破</option>
+            <option value="teacher">老师第 6–7 次课听写原题库</option>
+            <option value="sentences">考试真实语境整句 (年龄 neuf‿ans / 时间 / 门牌)</option>
+            <option value="all">0–100 全随机</option>
+          </select>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="playDict(1)" class="px-4 py-2 rounded-lg text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)]">🔊 播放音频</button>
+          <button onclick="playDict(0.75)" class="px-3 py-2 rounded-lg text-xs font-medium bg-[var(--secondary)] border border-[var(--border)]">🐢 慢速重听</button>
+          <button onclick="nextDict(true)" class="px-3 py-2 rounded-lg text-xs font-medium bg-[var(--secondary)] border border-[var(--border)]">⏭ 换题并播音</button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <input type="text" id="dictInput" inputmode="numeric" placeholder="输入听到的数字…" class="w-48 text-lg font-bold text-center bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-3 py-2 outline-none" />
+          <button onclick="checkDict()" class="px-4 py-2 rounded-lg text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)]">核对答案</button>
+          <button onclick="revealDict()" class="px-3 py-2 rounded-lg text-xs font-medium bg-[var(--secondary)] border border-[var(--border)]">👀 看原文</button>
+        </div>
+
+        <div id="dictFeedback" class="text-xs font-semibold text-[var(--muted-foreground)]">👆 点击「播放音频」开始！</div>
+      </div>
+    </section>
+
+    <!-- ③ 无限随机法国电话号码 -->
+    <section id="tab-phone" class="panel space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold">📞 法国 10 位电话号码无限听写 (两位一组报数)</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">支持「预录整句自然连读」与「无限随机两位拼接报数」，精确标出你哪一组两位数字听错！</p>
+          </div>
+          <select id="phonePool" onchange="nextPhone(false)" class="bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-xs">
+            <option value="infinite" selected>♾️ 无限随机 10 位号码 (06/07/01/02)</option>
+            <option value="natural">🎙️ 整句自然语流电话录音 (10 套)</option>
+          </select>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="playPhone(1)" class="px-4 py-2 rounded-lg text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)]">🔊 播放电话号码</button>
+          <button onclick="playPhone(0.8)" class="px-3 py-2 rounded-lg text-xs font-medium bg-[var(--secondary)] border border-[var(--border)]">🐢 慢速重听</button>
+          <button onclick="nextPhone(true)" class="px-3 py-2 rounded-lg text-xs font-medium bg-[var(--secondary)] border border-[var(--border)]">⏭ 换一个号码并播音</button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <input type="text" id="phoneInput" placeholder="输入 10 位号码（空格可省略，如 0679726328）" class="w-72 font-mono text-base font-bold bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-3 py-2 outline-none" />
+          <button onclick="checkPhone()" class="px-4 py-2 rounded-lg text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)]">核对号码</button>
+          <button onclick="revealPhone()" class="px-3 py-2 rounded-lg text-xs font-medium bg-[var(--secondary)] border border-[var(--border)]">👀 看答案</button>
+        </div>
+
+        <div id="phoneFeedback" class="text-xs font-semibold text-[var(--muted-foreground)]">👆 提示：法国手机号通常以 06 或 07 开头，每次听两位并马上写下！</div>
+        <div id="phonePairDebug" class="flex flex-wrap gap-2"></div>
+      </div>
+    </section>
+
+    <!-- ④ 真实考场 10 题自动连播 -->
+    <section id="tab-exam10" class="panel space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm space-y-4">
+        <div>
+          <h2 class="text-base font-bold">🎙️ 真实考场 10 题连播听写（拿出纸和笔模拟实战！）</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">还原法语课堂真实考试节奏：每题自动连读 <strong>2 遍</strong>（间隔 0.9 秒），留出写字时间后自动进下一题，10 题结束后统一对答案！</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <select id="exam10Pool" class="bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-xs">
+            <option value="hard70" selected>🔥 高难专攻：70–99 + 13–16/30–60</option>
+            <option value="teacher">老师第 6–7 次课同款难度 (0–100 易错数)</option>
+            <option value="all">0–100 全随机</option>
+          </select>
+          <select id="exam10Pause" class="bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-xs">
+            <option value="2500">每题写字间隔 2.5 秒 (紧凑)</option>
+            <option value="4000" selected>每题写字间隔 4.0 秒 (标准)</option>
+            <option value="6000">每题写字间隔 6.0 秒 (宽松)</option>
+          </select>
+          <button onclick="startExam10()" class="px-4 py-2 rounded-lg text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)]">▶️ 生成新卷并开始 10 题连播</button>
+          <button onclick="stopExam10()" class="px-3 py-2 rounded-lg text-xs font-medium bg-[var(--secondary)] border border-[var(--border)]">⏹ 中止连播</button>
+          <button onclick="toggleExam10Key()" class="px-3 py-2 rounded-lg text-xs font-medium bg-[var(--secondary)] border border-[var(--border)]">👀 显示/隐藏本套答案</button>
+        </div>
+
+        <div id="exam10Status" class="p-3 rounded-xl bg-[var(--secondary)] border border-[var(--border)] text-xs font-semibold">
+          准备就绪：拿好纸笔，点击「生成新卷并开始 10 题连播」！
+        </div>
+
+        <div id="exam10Grid" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+      </div>
+    </section>
+
+    <!-- ⑤ 易混对比 & 错题本 -->
+    <section id="tab-pairs" class="panel space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-bold">📌 本次练习错题本（做错过的数字会自动收进这里反复听）</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">点击错题卡片直接听男声/女声对比发音</p>
+          </div>
+          <button onclick="clearMistakes()" class="px-2.5 py-1 rounded-lg text-xs bg-[var(--secondary)] border border-[var(--border)]">清空错题</button>
+        </div>
+        <div id="mistakesBox" class="flex flex-wrap gap-2 text-xs text-[var(--muted-foreground)]">暂无错题！做错任意一题后会自动加入这里。</div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm space-y-3">
+        <h2 class="text-base font-bold">🆚 4 组听力魔鬼对照表（左右点听辨别细微差异）</h2>
+        <div id="confusingBox" class="space-y-3"></div>
+      </div>
+    </section>
+
+  </main>
+
+<script>
+const NT = {"words": ["zéro", "un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix", "onze", "douze", "treize", "quatorze", "quinze", "seize", "dix-sept", "dix-huit", "dix-neuf", "vingt", "vingt et un", "vingt-deux", "vingt-trois", "vingt-quatre", "vingt-cinq", "vingt-six", "vingt-sept", "vingt-huit", "vingt-neuf", "trente", "trente et un", "trente-deux", "trente-trois", "trente-quatre", "trente-cinq", "trente-six", "trente-sept", "trente-huit", "trente-neuf", "quarante", "quarante et un", "quarante-deux", "quarante-trois", "quarante-quatre", "quarante-cinq", "quarante-six", "quarante-sept", "quarante-huit", "quarante-neuf", "cinquante", "cinquante et un", "cinquante-deux", "cinquante-trois", "cinquante-quatre", "cinquante-cinq", "cinquante-six", "cinquante-sept", "cinquante-huit", "cinquante-neuf", "soixante", "soixante et un", "soixante-deux", "soixante-trois", "soixante-quatre", "soixante-cinq", "soixante-six", "soixante-sept", "soixante-huit", "soixante-neuf", "soixante-dix", "soixante et onze", "soixante-douze", "soixante-treize", "soixante-quatorze", "soixante-quinze", "soixante-seize", "soixante-dix-sept", "soixante-dix-huit", "soixante-dix-neuf", "quatre-vingts", "quatre-vingt-un", "quatre-vingt-deux", "quatre-vingt-trois", "quatre-vingt-quatre", "quatre-vingt-cinq", "quatre-vingt-six", "quatre-vingt-sept", "quatre-vingt-huit", "quatre-vingt-neuf", "quatre-vingt-dix", "quatre-vingt-onze", "quatre-vingt-douze", "quatre-vingt-treize", "quatre-vingt-quatorze", "quatre-vingt-quinze", "quatre-vingt-seize", "quatre-vingt-dix-sept", "quatre-vingt-dix-huit", "quatre-vingt-dix-neuf", "cent"], "confusingGroups": [{"name": "13–16 vs 30–60 鼻音与尾音", "nums": [13, 30, 14, 40, 15, 50, 16, 60]}, {"name": "60–69 vs 70–79（等后半截！）", "nums": [60, 70, 61, 71, 62, 72, 63, 73, 64, 74, 65, 75, 66, 76, 67, 77, 68, 78, 69, 79]}, {"name": "80–89 vs 90–99（等后半截！）", "nums": [80, 90, 81, 91, 82, 92, 83, 93, 84, 94, 85, 95, 86, 96, 87, 97, 88, 98, 89, 99]}, {"name": "2/12 · 6/16 · 7/17 · 9/19", "nums": [2, 12, 6, 16, 7, 17, 8, 18, 9, 19]}], "teacherNums": [12, 17, 25, 32, 53, 48, 6, 13, 19, 62, 72, 84, 20, 11, 38, 97, 63, 45, 16, 50, 83, 22, 10, 80, 90, 61, 71, 81, 31, 46, 99, 14], "sentences": [{"ans": "19", "fr": "Il a dix-neuf ans.", "cn": "他 19 岁（注意 neuf‿ans 连读 /v/）", "voice": "M", "key": "ns_7e13e9a77b40"}, {"ans": "9", "fr": "Elle a neuf ans.", "cn": "她 9 岁（neuf‿ans 浊化为 /nœ.vɑ̃/）", "voice": "F", "key": "ns_883f5dbc715c"}, {"ans": "71", "fr": "Mon grand-père a soixante et onze ans.", "cn": "我爷爷 71 岁", "voice": "M", "key": "ns_64316e6d434f"}, {"ans": "29", "fr": "Anne Petit a vingt-neuf ans.", "cn": "Anne Petit 29 岁", "voice": "F", "key": "ns_62593c835670"}, {"ans": "16", "fr": "Il est seize heures.", "cn": "现在是 16 点（区分 6 heures）", "voice": "M", "key": "ns_962c965dc0dd"}, {"ans": "35", "fr": "Il y a trente-cinq pour cent de réduction.", "cn": "有 35% 的折扣", "voice": "F", "key": "ns_fb8a99e784fe"}, {"ans": "78", "fr": "J’habite au soixante-dix-huit, rue Saint-Michel.", "cn": "我住在 Saint-Michel 街 78 号", "voice": "M", "key": "ns_3da8498542d3"}, {"ans": "92", "fr": "Elle habite au quatre-vingt-douze, avenue Jean Jaurès.", "cn": "她住在 Jean Jaurès 大道 92 号", "voice": "F", "key": "ns_42e2dd6f8b70"}, {"ans": "80", "fr": "Le billet coûte quatre-vingts euros.", "cn": "票价是 80 欧元", "voice": "M", "key": "ns_fd83bb965fbb"}, {"ans": "64", "fr": "Il a soixante-quatre ans.", "cn": "他 64 岁（听清 60+4 而非 74）", "voice": "F", "key": "ns_f6b7c2fbdf6d"}, {"ans": "74", "fr": "Il a soixante-quatorze ans.", "cn": "他 74 岁（听清 60+14）", "voice": "M", "key": "ns_a371c3ed651e"}, {"ans": "86", "fr": "Numéro quatre-vingt-six.", "cn": "86 号", "voice": "F", "key": "ns_790e0fcdd813"}, {"ans": "96", "fr": "Numéro quatre-vingt-seize.", "cn": "96 号", "voice": "M", "key": "ns_60fa988a8d8c"}, {"ans": "40", "fr": "J’ai quarante ans.", "cn": "我 40 岁（区分 14 quatorze）", "voice": "F", "key": "ns_0ff5f5b73285"}, {"ans": "15", "fr": "La réunion est à quinze heures.", "cn": "会议在 15 点", "voice": "M", "key": "ns_47c59ca5a753"}], "naturalPhones": [{"display": "06 79 72 63 28", "clean": "0679726328", "tts": "Mon numéro de téléphone, c’est le zéro six, soixante-dix-neuf, soixante-douze, soixante-trois, vingt-huit.", "voice": "F", "key": "np_cd9c458e6023"}, {"display": "06 82 15 65 98", "clean": "0682156598", "tts": "Mon numéro de téléphone, c’est le zéro six, quatre-vingt-deux, quinze, soixante-cinq, quatre-vingt-dix-huit.", "voice": "M", "key": "np_8296f6a12a8f"}, {"display": "07 72 31 80 14", "clean": "0772318014", "tts": "C’est le zéro sept, soixante-douze, trente et un, quatre-vingts, quatorze.", "voice": "F", "key": "np_7444e5a60bd1"}, {"display": "06 91 16 48 73", "clean": "0691164873", "tts": "Mon portable, c’est le zéro six, quatre-vingt-onze, seize, quarante-huit, soixante-treize.", "voice": "M", "key": "np_099a4af897c6"}, {"display": "01 42 60 70 97", "clean": "0142607097", "tts": "Appelez au zéro un, quarante-deux, soixante, soixante-dix, quatre-vingt-dix-sept.", "voice": "F", "key": "np_af9c0d966533"}, {"display": "02 99 14 53 89", "clean": "0299145389", "tts": "Voici mon numéro : zéro deux, quatre-vingt-dix-neuf, quatorze, cinquante-trois, quatre-vingt-neuf.", "voice": "M", "key": "np_e63e6933c5fc"}, {"display": "06 74 91 15 80", "clean": "0674911580", "tts": "Mon numéro de téléphone, c’est le zéro six, soixante-quatorze, quatre-vingt-onze, quinze, quatre-vingts.", "voice": "M", "key": "np_32f3a3c251d5"}, {"display": "07 82 16 63 99", "clean": "0782166399", "tts": "Mon numéro, c’est le zéro sept, quatre-vingt-deux, seize, soixante-trois, quatre-vingt-dix-neuf.", "voice": "F", "key": "np_57a078ebec92"}, {"display": "06 13 30 71 84", "clean": "0613307184", "tts": "C’est le zéro six, treize, trente, soixante et onze, quatre-vingt-quatre.", "voice": "M", "key": "np_73954b64136a"}, {"display": "07 68 78 88 98", "clean": "0768788898", "tts": "Notez bien : zéro sept, soixante-huit, soixante-dix-huit, quatre-vingt-huit, quatre-vingt-dix-huit.", "voice": "F", "key": "np_68a1f83fed20"}], "fNumMap": {"0": "efc58ff149d0", "1": "dd3bc42b2cbb", "2": "503c02f0c435", "3": "dff3ee8d7473", "4": "1f411ddac746", "5": "64a7f9da472c", "6": "bec9703f7a45", "7": "56b0df750d26", "8": "8b84f324b370", "9": "1371484d6f72", "10": "26ecab457b84", "11": "9fd8fa2d0efa", "12": "35d2dc35aafc", "13": "e9794c9ad760", "14": "ae9c35e7ce95", "15": "6c00d38dec51", "16": "44b55eac2fcf", "17": "59a9336f9498", "18": "43d8db205bae", "19": "963a6aeb73cc", "20": "ae2b1a2bbb4f", "21": "e561a9478b50", "22": "e1924b28ecd3", "23": "c20e1fde3471", "24": "150cd2ce559f", "25": "c96ac5bc2ecf", "26": "5e7db1adcc03", "27": "55512540ab55", "28": "5ae3bfcd50df", "29": "178219aef393", "30": "8dc726b2de92", "31": "b87c7e8e20b6", "32": "6d247b7ddb1a", "33": "05b6feaf978d", "34": "f5aba25a114a", "35": "02fcedbcc554", "36": "1d6ddcf23447", "37": "0e4ee1d01fa1", "38": "af74c0c8761b", "39": "65af3a8d3b61", "40": "dfbdd46947e1", "41": "e27be481fd83", "42": "9b111f4576a9", "43": "10147442952e", "44": "7985c2e37fc5", "45": "10257e3cc7cb", "46": "9ae5a993b664", "47": "75de64a0d128", "48": "a24b803984f2", "49": "27739c8c6091", "50": "5ff6ffc5231d", "51": "354f52c98710", "52": "2fb017d5ef23", "53": "52b810aa4cea", "54": "1635c0fb2dce", "55": "ac2be527fe28", "56": "5ea59b76378d", "57": "64fb2f56082b", "58": "2060805f3381", "59": "fbafd9a1679a", "60": "272b91b57ef1", "61": "0d6f05f5bb1f", "62": "abedab05ca76", "63": "5a43a439f034", "64": "588764e558d4", "65": "536d6490a6e8", "66": "e6ee8f883d47", "67": "c2341deb0c6e", "68": "b7aa9c80bcc7", "69": "92d194b2b8da", "70": "1962616571e6", "71": "844102be3d76", "72": "d9644c21569c", "73": "670f638351fa", "74": "710dbb0f55fb", "75": "a3d1a4ffde82", "76": "f4ae39f14a7b", "77": "ccec88e20292", "78": "1f43aff4a11c", "79": "0e2943f47df2", "80": "4fd854aba623", "81": "0afefa43b241", "82": "a3de558fb8af", "83": "58c98a6ad7df", "84": "7c514d5795fa", "85": "87c7265f6bf6", "86": "cf2ac1079e53", "87": "b9897670acb1", "88": "475d4d42ef6c", "89": "88343ea9ff65", "90": "30271f35dc37", "91": "7e27274346d5", "92": "f3ba66e9e8c1", "93": "59d781b602e9", "94": "cf8699f7e077", "95": "dc1b96a03e20", "96": "ec490619bcee", "97": "9a9c468c83fc", "98": "5e0362952f66", "99": "8cd573c0823e", "100": "db9149cb38bc"}, "mNumMap": {"0": "nm_0", "1": "nm_1", "2": "nm_2", "3": "nm_3", "4": "nm_4", "5": "nm_5", "6": "nm_6", "7": "nm_7", "8": "nm_8", "9": "nm_9", "10": "nm_10", "11": "nm_11", "12": "nm_12", "13": "nm_13", "14": "nm_14", "15": "nm_15", "16": "nm_16", "17": "nm_17", "18": "nm_18", "19": "nm_19", "20": "nm_20", "21": "nm_21", "22": "nm_22", "23": "nm_23", "24": "nm_24", "25": "nm_25", "26": "nm_26", "27": "nm_27", "28": "nm_28", "29": "nm_29", "30": "nm_30", "31": "nm_31", "32": "nm_32", "33": "nm_33", "34": "nm_34", "35": "nm_35", "36": "nm_36", "37": "nm_37", "38": "nm_38", "39": "nm_39", "40": "nm_40", "41": "nm_41", "42": "nm_42", "43": "nm_43", "44": "nm_44", "45": "nm_45", "46": "nm_46", "47": "nm_47", "48": "nm_48", "49": "nm_49", "50": "nm_50", "51": "nm_51", "52": "nm_52", "53": "nm_53", "54": "nm_54", "55": "nm_55", "56": "nm_56", "57": "nm_57", "58": "nm_58", "59": "nm_59", "60": "nm_60", "61": "nm_61", "62": "nm_62", "63": "nm_63", "64": "nm_64", "65": "nm_65", "66": "nm_66", "67": "nm_67", "68": "nm_68", "69": "nm_69", "70": "nm_70", "71": "nm_71", "72": "nm_72", "73": "nm_73", "74": "nm_74", "75": "nm_75", "76": "nm_76", "77": "nm_77", "78": "nm_78", "79": "nm_79", "80": "nm_80", "81": "nm_81", "82": "nm_82", "83": "nm_83", "84": "nm_84", "85": "nm_85", "86": "nm_86", "87": "nm_87", "88": "nm_88", "89": "nm_89", "90": "nm_90", "91": "nm_91", "92": "nm_92", "93": "nm_93", "94": "nm_94", "95": "nm_95", "96": "nm_96", "97": "nm_97", "98": "nm_98", "99": "nm_99", "100": "nm_100"}, "zeroFMap": {"00": "zf_0", "01": "zf_1", "02": "zf_2", "03": "zf_3", "04": "zf_4", "05": "zf_5", "06": "zf_6", "07": "zf_7", "08": "zf_8", "09": "zf_9"}, "zeroMMap": {"00": "zm_0", "01": "zm_1", "02": "zm_2", "03": "zm_3", "04": "zm_4", "05": "zm_5", "06": "zm_6", "07": "zm_7", "08": "zm_8", "09": "zm_9"}, "fileMap": {"efc58ff149d0": "efc58ff149d0.mp3", "dd3bc42b2cbb": "dd3bc42b2cbb.mp3", "503c02f0c435": "503c02f0c435.mp3", "dff3ee8d7473": "dff3ee8d7473.mp3", "1f411ddac746": "1f411ddac746.mp3", "64a7f9da472c": "64a7f9da472c.mp3", "bec9703f7a45": "bec9703f7a45.mp3", "56b0df750d26": "56b0df750d26.mp3", "8b84f324b370": "8b84f324b370.mp3", "1371484d6f72": "1371484d6f72.mp3", "26ecab457b84": "26ecab457b84.mp3", "9fd8fa2d0efa": "9fd8fa2d0efa.mp3", "35d2dc35aafc": "35d2dc35aafc.mp3", "e9794c9ad760": "e9794c9ad760.mp3", "ae9c35e7ce95": "ae9c35e7ce95.mp3", "6c00d38dec51": "6c00d38dec51.mp3", "44b55eac2fcf": "44b55eac2fcf.mp3", "59a9336f9498": "59a9336f9498.mp3", "43d8db205bae": "43d8db205bae.mp3", "963a6aeb73cc": "963a6aeb73cc.mp3", "ae2b1a2bbb4f": "ae2b1a2bbb4f.mp3", "e561a9478b50": "e561a9478b50.mp3", "e1924b28ecd3": "e1924b28ecd3.mp3", "c20e1fde3471": "c20e1fde3471.mp3", "150cd2ce559f": "150cd2ce559f.mp3", "c96ac5bc2ecf": "c96ac5bc2ecf.mp3", "5e7db1adcc03": "5e7db1adcc03.mp3", "55512540ab55": "55512540ab55.mp3", "5ae3bfcd50df": "5ae3bfcd50df.mp3", "178219aef393": "178219aef393.mp3", "8dc726b2de92": "8dc726b2de92.mp3", "b87c7e8e20b6": "b87c7e8e20b6.mp3", "6d247b7ddb1a": "6d247b7ddb1a.mp3", "05b6feaf978d": "05b6feaf978d.mp3", "f5aba25a114a": "f5aba25a114a.mp3", "02fcedbcc554": "02fcedbcc554.mp3", "1d6ddcf23447": "1d6ddcf23447.mp3", "0e4ee1d01fa1": "0e4ee1d01fa1.mp3", "af74c0c8761b": "af74c0c8761b.mp3", "65af3a8d3b61": "65af3a8d3b61.mp3", "dfbdd46947e1": "dfbdd46947e1.mp3", "e27be481fd83": "e27be481fd83.mp3", "9b111f4576a9": "9b111f4576a9.mp3", "10147442952e": "10147442952e.mp3", "7985c2e37fc5": "7985c2e37fc5.mp3", "10257e3cc7cb": "10257e3cc7cb.mp3", "9ae5a993b664": "9ae5a993b664.mp3", "75de64a0d128": "75de64a0d128.mp3", "a24b803984f2": "a24b803984f2.mp3", "27739c8c6091": "27739c8c6091.mp3", "5ff6ffc5231d": "5ff6ffc5231d.mp3", "354f52c98710": "354f52c98710.mp3", "2fb017d5ef23": "2fb017d5ef23.mp3", "52b810aa4cea": "52b810aa4cea.mp3", "1635c0fb2dce": "1635c0fb2dce.mp3", "ac2be527fe28": "ac2be527fe28.mp3", "5ea59b76378d": "5ea59b76378d.mp3", "64fb2f56082b": "64fb2f56082b.mp3", "2060805f3381": "2060805f3381.mp3", "fbafd9a1679a": "fbafd9a1679a.mp3", "272b91b57ef1": "272b91b57ef1.mp3", "0d6f05f5bb1f": "0d6f05f5bb1f.mp3", "abedab05ca76": "abedab05ca76.mp3", "5a43a439f034": "5a43a439f034.mp3", "588764e558d4": "588764e558d4.mp3", "536d6490a6e8": "536d6490a6e8.mp3", "e6ee8f883d47": "e6ee8f883d47.mp3", "c2341deb0c6e": "c2341deb0c6e.mp3", "b7aa9c80bcc7": "b7aa9c80bcc7.mp3", "92d194b2b8da": "92d194b2b8da.mp3", "1962616571e6": "1962616571e6.mp3", "844102be3d76": "844102be3d76.mp3", "d9644c21569c": "d9644c21569c.mp3", "670f638351fa": "670f638351fa.mp3", "710dbb0f55fb": "710dbb0f55fb.mp3", "a3d1a4ffde82": "a3d1a4ffde82.mp3", "f4ae39f14a7b": "f4ae39f14a7b.mp3", "ccec88e20292": "ccec88e20292.mp3", "1f43aff4a11c": "1f43aff4a11c.mp3", "0e2943f47df2": "0e2943f47df2.mp3", "4fd854aba623": "4fd854aba623.mp3", "0afefa43b241": "0afefa43b241.mp3", "a3de558fb8af": "a3de558fb8af.mp3", "58c98a6ad7df": "58c98a6ad7df.mp3", "7c514d5795fa": "7c514d5795fa.mp3", "87c7265f6bf6": "87c7265f6bf6.mp3", "cf2ac1079e53": "cf2ac1079e53.mp3", "b9897670acb1": "b9897670acb1.mp3", "475d4d42ef6c": "475d4d42ef6c.mp3", "88343ea9ff65": "88343ea9ff65.mp3", "30271f35dc37": "30271f35dc37.mp3", "7e27274346d5": "7e27274346d5.mp3", "f3ba66e9e8c1": "f3ba66e9e8c1.mp3", "59d781b602e9": "59d781b602e9.mp3", "cf8699f7e077": "cf8699f7e077.mp3", "dc1b96a03e20": "dc1b96a03e20.mp3", "ec490619bcee": "ec490619bcee.mp3", "9a9c468c83fc": "9a9c468c83fc.mp3", "5e0362952f66": "5e0362952f66.mp3", "8cd573c0823e": "8cd573c0823e.mp3", "db9149cb38bc": "db9149cb38bc.mp3", "nm_0": "nm_0.mp3", "nm_1": "nm_1.mp3", "nm_2": "nm_2.mp3", "nm_3": "nm_3.mp3", "nm_4": "nm_4.mp3", "nm_5": "nm_5.mp3", "nm_6": "nm_6.mp3", "nm_7": "nm_7.mp3", "nm_8": "nm_8.mp3", "nm_9": "nm_9.mp3", "nm_10": "nm_10.mp3", "nm_11": "nm_11.mp3", "nm_12": "nm_12.mp3", "nm_13": "nm_13.mp3", "nm_14": "nm_14.mp3", "nm_15": "nm_15.mp3", "nm_16": "nm_16.mp3", "nm_17": "nm_17.mp3", "nm_18": "nm_18.mp3", "nm_19": "nm_19.mp3", "nm_20": "nm_20.mp3", "nm_21": "nm_21.mp3", "nm_22": "nm_22.mp3", "nm_23": "nm_23.mp3", "nm_24": "nm_24.mp3", "nm_25": "nm_25.mp3", "nm_26": "nm_26.mp3", "nm_27": "nm_27.mp3", "nm_28": "nm_28.mp3", "nm_29": "nm_29.mp3", "nm_30": "nm_30.mp3", "nm_31": "nm_31.mp3", "nm_32": "nm_32.mp3", "nm_33": "nm_33.mp3", "nm_34": "nm_34.mp3", "nm_35": "nm_35.mp3", "nm_36": "nm_36.mp3", "nm_37": "nm_37.mp3", "nm_38": "nm_38.mp3", "nm_39": "nm_39.mp3", "nm_40": "nm_40.mp3", "nm_41": "nm_41.mp3", "nm_42": "nm_42.mp3", "nm_43": "nm_43.mp3", "nm_44": "nm_44.mp3", "nm_45": "nm_45.mp3", "nm_46": "nm_46.mp3", "nm_47": "nm_47.mp3", "nm_48": "nm_48.mp3", "nm_49": "nm_49.mp3", "nm_50": "nm_50.mp3", "nm_51": "nm_51.mp3", "nm_52": "nm_52.mp3", "nm_53": "nm_53.mp3", "nm_54": "nm_54.mp3", "nm_55": "nm_55.mp3", "nm_56": "nm_56.mp3", "nm_57": "nm_57.mp3", "nm_58": "nm_58.mp3", "nm_59": "nm_59.mp3", "nm_60": "nm_60.mp3", "nm_61": "nm_61.mp3", "nm_62": "nm_62.mp3", "nm_63": "nm_63.mp3", "nm_64": "nm_64.mp3", "nm_65": "nm_65.mp3", "nm_66": "nm_66.mp3", "nm_67": "nm_67.mp3", "nm_68": "nm_68.mp3", "nm_69": "nm_69.mp3", "nm_70": "nm_70.mp3", "nm_71": "nm_71.mp3", "nm_72": "nm_72.mp3", "nm_73": "nm_73.mp3", "nm_74": "nm_74.mp3", "nm_75": "nm_75.mp3", "nm_76": "nm_76.mp3", "nm_77": "nm_77.mp3", "nm_78": "nm_78.mp3", "nm_79": "nm_79.mp3", "nm_80": "nm_80.mp3", "nm_81": "nm_81.mp3", "nm_82": "nm_82.mp3", "nm_83": "nm_83.mp3", "nm_84": "nm_84.mp3", "nm_85": "nm_85.mp3", "nm_86": "nm_86.mp3", "nm_87": "nm_87.mp3", "nm_88": "nm_88.mp3", "nm_89": "nm_89.mp3", "nm_90": "nm_90.mp3", "nm_91": "nm_91.mp3", "nm_92": "nm_92.mp3", "nm_93": "nm_93.mp3", "nm_94": "nm_94.mp3", "nm_95": "nm_95.mp3", "nm_96": "nm_96.mp3", "nm_97": "nm_97.mp3", "nm_98": "nm_98.mp3", "nm_99": "nm_99.mp3", "nm_100": "nm_100.mp3", "zf_0": "zf_0.mp3", "zf_1": "zf_1.mp3", "zf_2": "zf_2.mp3", "zf_3": "zf_3.mp3", "zf_4": "zf_4.mp3", "zf_5": "zf_5.mp3", "zf_6": "zf_6.mp3", "zf_7": "zf_7.mp3", "zf_8": "zf_8.mp3", "zf_9": "zf_9.mp3", "zm_0": "zm_0.mp3", "zm_1": "zm_1.mp3", "zm_2": "zm_2.mp3", "zm_3": "zm_3.mp3", "zm_4": "zm_4.mp3", "zm_5": "zm_5.mp3", "zm_6": "zm_6.mp3", "zm_7": "zm_7.mp3", "zm_8": "zm_8.mp3", "zm_9": "zm_9.mp3", "ns_7e13e9a77b40": "ns_7e13e9a77b40.mp3", "ns_883f5dbc715c": "ns_883f5dbc715c.mp3", "ns_64316e6d434f": "ns_64316e6d434f.mp3", "ns_62593c835670": "ns_62593c835670.mp3", "ns_962c965dc0dd": "ns_962c965dc0dd.mp3", "ns_fb8a99e784fe": "ns_fb8a99e784fe.mp3", "ns_3da8498542d3": "ns_3da8498542d3.mp3", "ns_42e2dd6f8b70": "ns_42e2dd6f8b70.mp3", "ns_fd83bb965fbb": "ns_fd83bb965fbb.mp3", "ns_f6b7c2fbdf6d": "ns_f6b7c2fbdf6d.mp3", "ns_a371c3ed651e": "ns_a371c3ed651e.mp3", "ns_790e0fcdd813": "ns_790e0fcdd813.mp3", "ns_60fa988a8d8c": "ns_60fa988a8d8c.mp3", "ns_0ff5f5b73285": "ns_0ff5f5b73285.mp3", "ns_47c59ca5a753": "ns_47c59ca5a753.mp3", "np_cd9c458e6023": "np_cd9c458e6023.mp3", "np_8296f6a12a8f": "np_8296f6a12a8f.mp3", "np_7444e5a60bd1": "np_7444e5a60bd1.mp3", "np_099a4af897c6": "np_099a4af897c6.mp3", "np_af9c0d966533": "np_af9c0d966533.mp3", "np_e63e6933c5fc": "np_e63e6933c5fc.mp3", "np_32f3a3c251d5": "np_32f3a3c251d5.mp3", "np_57a078ebec92": "np_57a078ebec92.mp3", "np_73954b64136a": "np_73954b64136a.mp3", "np_68a1f83fed20": "np_68a1f83fed20.mp3"}};
+
+let curAudio = null;
+let queueTimers = [];
+let stats = { ok: 0, total: 0, streak: 0 };
+let mistakes = new Set();
+
+function clearQueue() {
+  queueTimers.forEach(t => clearTimeout(t));
+  queueTimers = [];
+  if (curAudio) { curAudio.pause(); curAudio.currentTime = 0; curAudio = null; }
+  document.querySelectorAll('.spk.playing').forEach(e => e.classList.remove('playing'));
+}
+
+function resolveVoice() {
+  const pref = document.getElementById('voicePref').value;
+  if (pref === 'F' || pref === 'M') return pref;
+  return Math.random() < 0.5 ? 'F' : 'M';
+}
+
+function keySrc(k) {
+  if (window.AUDIO_B64 && window.AUDIO_B64[k]) return 'data:audio/mpeg;base64,' + window.AUDIO_B64[k];
+  return './audio/' + NT.fileMap[k];
+}
+
+function playKey(k, rateOverride, btnEl, onEnd) {
+  const baseRate = parseFloat(document.getElementById('rateSelect').value) || 1.0;
+  const rate = rateOverride || baseRate;
+  const audio = new Audio(keySrc(k));
+  if ('preservesPitch' in audio) audio.preservesPitch = true;
+  if ('webkitPreservesPitch' in audio) audio.webkitPreservesPitch = true;
+  audio.playbackRate = rate;
+  if (btnEl) btnEl.classList.add('playing');
+  curAudio = audio;
+  audio.onended = () => {
+    if (btnEl) btnEl.classList.remove('playing');
+    curAudio = null;
+    if (onEnd) onEnd();
+  };
+  audio.onerror = () => { if (btnEl) btnEl.classList.remove('playing'); curAudio = null; };
+  audio.play().catch(() => { if (btnEl) btnEl.classList.remove('playing'); });
+}
+
+function playNum(n, voiceTag, rateOverride, btnEl, onEnd) {
+  clearQueue();
+  const v = voiceTag || resolveVoice();
+  const k = (v === 'M' ? NT.mNumMap : NT.fNumMap)[String(n)];
+  playKey(k, rateOverride, btnEl, onEnd);
+}
+
+function playSequenceKeys(keys, gapMs, rateOverride, onDone) {
+  clearQueue();
+  function step(i) {
+    if (i >= keys.length) { if (onDone) onDone(); return; }
+    playKey(keys[i], rateOverride, null, () => {
+      const t = setTimeout(() => step(i + 1), gapMs);
+      queueTimers.push(t);
+    });
+  }
+  step(0);
+}
+
+function updateStats(isOk, mistakeNum) {
+  stats.total++;
+  if (isOk) { stats.ok++; stats.streak++; }
+  else {
+    stats.streak = 0;
+    if (mistakeNum !== undefined && mistakeNum !== null) {
+      mistakes.add(Number(mistakeNum));
+      renderMistakes();
+    }
+  }
+  const pct = stats.total ? Math.round((stats.ok / stats.total) * 100) : 0;
+  document.getElementById('globalStats').textContent = `正确 ${stats.ok} / ${stats.total} (${pct}%) · 连胜 ${stats.streak}`;
+}
+
+function renderMistakes() {
+  const box = document.getElementById('mistakesBox');
+  if (mistakes.size === 0) {
+    box.innerHTML = '暂无错题！做错任意一题后会自动加入这里。';
+    return;
+  }
+  box.innerHTML = Array.from(mistakes).sort((a, b) => a - b).map(n => `
+    <div class="p-2 rounded-lg bg-[var(--secondary)] border border-[var(--border)] flex items-center gap-1.5">
+      <strong class="text-sm">${n}</strong>
+      <span class="text-xs text-[var(--muted-foreground)]">${NT.words[n]}</span>
+      <button class="spk" onclick="playNum(${n}, 'F', null, this)">👩</button>
+      <button class="spk" onclick="playNum(${n}, 'M', null, this)">👨</button>
+    </div>
+  `).join('');
+}
+function clearMistakes() { mistakes.clear(); renderMistakes(); }
+
+// Tabs
+document.querySelectorAll('#modeTabs .tbtn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#modeTabs .tbtn').forEach(b => {
+      b.className = 'tbtn whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-semibold bg-[var(--secondary)] text-[var(--muted-foreground)]';
+    });
+    btn.className = 'tbtn whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]';
+    document.querySelectorAll('main .panel').forEach(p => p.classList.remove('active'));
+    document.getElementById(btn.dataset.tab).classList.add('active');
+  });
+});
+
+// ① Multiple choice speed drill
+let mcState = { target: 72, voice: 'F', opts: [], done: false };
+function buildConfusingOptions(target, pool) {
+  const s = new Set([target]);
+  if (target >= 60 && target <= 79) {
+    const u = target % 10;
+    s.add(60 + u); s.add(70 + u);
+    if (80 + u <= 99) s.add(80 + u);
+    if (u >= 2 && u <= 6) s.add(10 + u);
+  } else if (target >= 80 && target <= 99) {
+    const u = target % 10;
+    s.add(80 + u); s.add(90 + u);
+    if (u <= 9) s.add(60 + u);
+    if (u <= 9) s.add(70 + u);
+  } else if ([13,14,15,16,30,40,50,60].includes(target)) {
+    [13,30,14,40,15,50,16,60].forEach(x => { if (s.size < 4 && (x === target || Math.abs(x - target) > 10 || x % 10 === target % 10)) s.add(x); });
+  }
+  // Fill remaining slots sensibly
+  const candidates = pool === 'teens_tens' ? [13,30,14,40,15,50,16,60]
+    : pool === '60_99' ? Array.from({length:40}, (_, i) => 60 + i)
+    : Array.from({length:101}, (_, i) => i);
+  while (s.size < 4) {
+    s.add(candidates[Math.floor(Math.random() * candidates.length)]);
+  }
+  return Array.from(s).slice(0, 4).sort(() => Math.random() - 0.5);
+}
+
+function nextMc(autoPlay = false) {
+  const pool = document.getElementById('mcPool').value;
+  let target = 72;
+  if (pool === '60_99') target = 60 + Math.floor(Math.random() * 40);
+  else if (pool === 'teens_tens') {
+    const arr = [13,30,14,40,15,50,16,60,12,20,17,70,18,80,19,90];
+    target = arr[Math.floor(Math.random() * arr.length)];
+  } else target = Math.floor(Math.random() * 101);
+
+  mcState = { target, voice: resolveVoice(), opts: buildConfusingOptions(target, pool), done: false };
+  document.getElementById('mcFeedback').textContent = '🎧 听清后点击对应的数字（快捷键 1–4）！';
+  document.getElementById('mcCompareRow').innerHTML = '';
+  document.getElementById('mcGrid').innerHTML = mcState.opts.map((n, idx) => `
+    <div id="mco_${idx}" onclick="pickMc(${idx})" class="opt-card">
+      <div class="text-xs text-[var(--muted-foreground)] font-normal mb-1">按键 ${idx + 1}</div>
+      ${n}
+    </div>
+  `).join('');
+  if (autoPlay) playMc(1);
+}
+function playMc(mult = 1) {
+  const base = parseFloat(document.getElementById('rateSelect').value) || 1.0;
+  playNum(mcState.target, mcState.voice, Math.max(0.6, base * mult));
+}
+function pickMc(idx) {
+  if (mcState.done) return;
+  mcState.done = true;
+  const chosen = mcState.opts[idx];
+  const ok = chosen === mcState.target;
+  updateStats(ok, ok ? null : mcState.target);
+  mcState.opts.forEach((n, i) => {
+    const el = document.getElementById(`mco_${i}`);
+    if (n === mcState.target) el.classList.add('opt-ok');
+    else if (i === idx && !ok) el.classList.add('opt-bad');
+  });
+  document.getElementById('mcFeedback').textContent = ok
+    ? `✅ 秒辨成功！${mcState.target} = ${NT.words[mcState.target]}（按 Enter 下一题）`
+    : `❌ 你选了 ${chosen} (${NT.words[chosen]})，刚才读的是 ${mcState.target} (${NT.words[mcState.target]})！点下面按钮对比听一下：`;
+  document.getElementById('mcCompareRow').innerHTML = mcState.opts.map(n =>
+    `<button class="spk" onclick="playNum(${n}, '${mcState.voice}', null, this)">🔊 ${n} (${NT.words[n]})</button>`
+  ).join('');
+}
+
+// ② Dictation drill
+let dictState = { ans: '72', display: '72', fr: 'soixante-douze', cn: '', mode: 'num', key: null, voice: 'F', done: false, justChecked: false };
+function nextDict(autoPlay = false) {
+  const pool = document.getElementById('dictPool').value;
+  if (pool === 'sentences') {
+    const it = NT.sentences[Math.floor(Math.random() * NT.sentences.length)];
+    dictState = { ans: it.ans, display: it.ans, fr: it.fr, cn: it.cn, mode: 'sent', key: it.key, voice: it.voice, done: false, justChecked: false };
+  } else {
+    let n = 72;
+    if (pool === 'hard70') n = 70 + Math.floor(Math.random() * 30);
+    else if (pool === 'teacher') n = NT.teacherNums[Math.floor(Math.random() * NT.teacherNums.length)];
+    else n = Math.floor(Math.random() * 101);
+    dictState = { ans: String(n), display: String(n), fr: NT.words[n], cn: '', mode: 'num', key: null, voice: resolveVoice(), done: false, justChecked: false };
+  }
+  document.getElementById('dictInput').value = '';
+  document.getElementById('dictFeedback').textContent = '🎧 新题已就绪，点击「播放音频」听写！';
+  document.getElementById('dictInput').focus();
+  if (autoPlay) playDict(1);
+}
+function playDict(mult = 1) {
+  const base = parseFloat(document.getElementById('rateSelect').value) || 1.0;
+  const r = Math.max(0.6, base * mult);
+  if (dictState.mode === 'sent') { clearQueue(); playKey(dictState.key, r); }
+  else playNum(Number(dictState.ans), dictState.voice, r);
+}
+function checkDict() {
+  const val = document.getElementById('dictInput').value.replace(/\s+/g, '');
+  if (!val) return;
+  if (!dictState.done) {
+    dictState.done = true;
+    const ok = val === dictState.ans;
+    updateStats(ok, ok ? null : Number(dictState.ans));
+  }
+  const ok = val === dictState.ans;
+  dictState.justChecked = true;
+  document.getElementById('dictFeedback').textContent = ok
+    ? `✅ 正确！${dictState.display} → ${dictState.fr} ${dictState.cn ? '（' + dictState.cn + '）' : ''}（再按一次 Enter 进下一题）`
+    : `❌ 你写了 ${val}，正确答案是 ${dictState.display} → ${dictState.fr} ${dictState.cn ? '（' + dictState.cn + '）' : ''}`;
+}
+function revealDict() {
+  document.getElementById('dictFeedback').textContent = `👀 答案：${dictState.display} → ${dictState.fr} ${dictState.cn ? '（' + dictState.cn + '）' : ''}`;
+}
+
+// ③ Infinite French Phone Drill
+let phoneState = { clean: '', pairs: [], keys: [], display: '', voice: 'F', mode: 'infinite', naturalKey: null, done: false };
+function nextPhone(autoPlay = false) {
+  const mode = document.getElementById('phonePool').value;
+  if (mode === 'natural') {
+    const p = NT.naturalPhones[Math.floor(Math.random() * NT.naturalPhones.length)];
+    const pairs = p.display.split(' ');
+    phoneState = { clean: p.clean, pairs, keys: [], display: p.display, voice: p.voice, mode: 'natural', naturalKey: p.key, done: false };
+  } else {
+    const v = resolveVoice();
+    const prefixes = ['06', '07', '01', '02'];
+    const pairs = [prefixes[Math.floor(Math.random() * prefixes.length)]];
+    for (let i = 0; i < 4; i++) {
+      pairs.push(String(Math.floor(Math.random() * 100)).padStart(2, '0'));
+    }
+    const zMap = v === 'M' ? NT.zeroMMap : NT.zeroFMap;
+    const nMap = v === 'M' ? NT.mNumMap : NT.fNumMap;
+    const keys = pairs.map(pr => pr[0] === '0' ? zMap[pr] : nMap[String(parseInt(pr, 10))]);
+    phoneState = { clean: pairs.join(''), pairs, keys, display: pairs.join(' '), voice: v, mode: 'infinite', naturalKey: null, done: false };
+  }
+  document.getElementById('phoneInput').value = '';
+  document.getElementById('phoneFeedback').textContent = '📞 已生成新号码，点击「播放电话号码」听两位一组报数！';
+  document.getElementById('phonePairDebug').innerHTML = '';
+  if (autoPlay) playPhone(1);
+}
+function playPhone(mult = 1) {
+  const base = parseFloat(document.getElementById('rateSelect').value) || 1.0;
+  const r = Math.max(0.65, base * mult);
+  if (phoneState.mode === 'natural') { clearQueue(); playKey(phoneState.naturalKey, r); }
+  else playSequenceKeys(phoneState.keys, 190, r);
+}
+function renderPhonePairsDebug(userClean) {
+  document.getElementById('phonePairDebug').innerHTML = phoneState.pairs.map((pr, idx) => {
+    const uChunk = userClean ? userClean.slice(idx * 2, idx * 2 + 2) : '';
+    const match = uChunk === pr;
+    const n = parseInt(pr, 10);
+    const word = pr[0] === '0' ? (n === 0 ? 'zéro zéro' : 'zéro ' + NT.words[n]) : NT.words[n];
+    const k = phoneState.keys[idx];
+    const clickAttr = k ? `onclick="clearQueue();playKey('${k}',null,this)"` : `onclick="playNum(${n},'${phoneState.voice}',null,this)"`;
+    return `<button class="spk ${userClean ? (match ? 'opt-ok' : 'opt-bad') : ''}" ${clickAttr}>🔊 ${pr} (${word})</button>`;
+  }).join('');
+}
+function checkPhone() {
+  const raw = document.getElementById('phoneInput').value.replace(/[\s.-]/g, '');
+  if (!raw) return;
+  const ok = raw === phoneState.clean;
+  if (!phoneState.done) { phoneState.done = true; updateStats(ok); }
+  document.getElementById('phoneFeedback').textContent = ok
+    ? `✅ 10 位完全准确！${phoneState.display}`
+    : `❌ 你写了 ${raw}，正确号码是 ${phoneState.display}（下方红框为听错的那两位，可直接点击单独重听）：`;
+  renderPhonePairsDebug(raw);
+}
+function revealPhone() {
+  document.getElementById('phoneFeedback').textContent = `👀 正确答案：${phoneState.display}`;
+  renderPhonePairsDebug('');
+}
+
+// ④ Exam 10 continuous dictation mode (read twice!)
+let exam10List = [];
+let exam10Revealed = false;
+function stopExam10() {
+  clearQueue();
+  document.getElementById('exam10Status').textContent = '⏹ 已中止连播。';
+}
+function startExam10() {
+  clearQueue();
+  const pool = document.getElementById('exam10Pool').value;
+  const pauseMs = parseInt(document.getElementById('exam10Pause').value, 10) || 4000;
+  exam10List = [];
+  const used = new Set();
+  while (exam10List.length < 10) {
+    let n = 0;
+    if (pool === 'hard70') {
+      const cands = [13,30,14,40,15,50,16,60].concat(Array.from({length:30}, (_,i)=>70+i));
+      n = cands[Math.floor(Math.random() * cands.length)];
+    } else if (pool === 'teacher') {
+      n = NT.teacherNums[Math.floor(Math.random() * NT.teacherNums.length)];
+    } else {
+      n = Math.floor(Math.random() * 101);
+    }
+    if (!used.has(n)) { used.add(n); exam10List.push(n); }
+  }
+  exam10Revealed = false;
+  renderExam10Grid();
+
+  const v = resolveVoice();
+  const statusEl = document.getElementById('exam10Status');
+  function runItem(idx) {
+    if (idx >= exam10List.length) {
+      statusEl.textContent = '✅ 10 题全部播报完毕（每题均已读两遍）！请点击「显示/隐藏本套答案」核对你的纸质答案。';
+      return;
+    }
+    const n = exam10List[idx];
+    const k = (v === 'M' ? NT.mNumMap : NT.fNumMap)[String(n)];
+    statusEl.textContent = `🎙️ 正在播报第 ${idx + 1} / 10 题（第 1 遍）…`;
+    playKey(k, null, null, () => {
+      const t1 = setTimeout(() => {
+        statusEl.textContent = `🎙️ 正在播报第 ${idx + 1} / 10 题（第 2 遍）…`;
+        playKey(k, null, null, () => {
+          statusEl.textContent = `✍️ 请写第 ${idx + 1} 题数字…（下一题即将开始）`;
+          const t2 = setTimeout(() => runItem(idx + 1), pauseMs);
+          queueTimers.push(t2);
+        });
+      }, 900);
+      queueTimers.push(t1);
+    });
+  }
+  runItem(0);
+}
+function toggleExam10Key() {
+  if (!exam10List.length) return;
+  exam10Revealed = !exam10Revealed;
+  renderExam10Grid();
+}
+function renderExam10Grid() {
+  document.getElementById('exam10Grid').innerHTML = exam10List.map((n, i) => `
+    <div onclick="playNum(${n}, null, null)" class="cursor-pointer p-3 rounded-xl bg-[var(--secondary)] border border-[var(--border)] text-center space-y-1 hover:border-[var(--primary)]">
+      <div class="text-xs text-[var(--muted-foreground)]">第 ${i + 1} 题 🔊</div>
+      <div class="text-lg font-extrabold">${exam10Revealed ? n : '••'}</div>
+      <div class="text-xs text-[var(--muted-foreground)]">${exam10Revealed ? NT.words[n] : '点击重听'}</div>
+    </div>
+  `).join('');
+}
+
+// ⑤ Confusing comparison tables
+function renderConfusingBox() {
+  document.getElementById('confusingBox').innerHTML = NT.confusingGroups.map(g => `
+    <div class="p-3.5 rounded-xl bg-[var(--secondary)] border border-[var(--border)] space-y-2">
+      <strong class="text-xs sm:text-sm block">${g.name}</strong>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        ${g.nums.map(n => `
+          <div class="p-2 rounded-lg bg-[var(--card)] border border-[var(--border)] flex items-center justify-between gap-1">
+            <div><strong class="text-sm">${n}</strong><div class="text-xs text-[var(--muted-foreground)]">${NT.words[n]}</div></div>
+            <div class="flex gap-1">
+              <button class="spk" onclick="playNum(${n}, 'F', null, this)" title="女声">👩</button>
+              <button class="spk" onclick="playNum(${n}, 'M', null, this)" title="男声">👨</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+// Keyboard shortcuts
+document.addEventListener('keydown', (e) => {
+  if (document.getElementById('tab-mc').classList.contains('active')) {
+    if (['1','2','3','4'].includes(e.key) && document.activeElement.tagName !== 'INPUT') {
+      pickMc(Number(e.key) - 1);
+    } else if (e.key.toLowerCase() === 'r' && document.activeElement.tagName !== 'INPUT') {
+      playMc(1);
+    } else if (e.key === 'Enter' && document.activeElement.tagName !== 'INPUT') {
+      nextMc(true);
+    }
+  }
+});
+
+document.getElementById('dictInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    if (dictState.justChecked) nextDict(true);
+    else checkDict();
+  }
+});
+document.getElementById('phoneInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') checkPhone();
+});
+
+renderConfusingBox();
+nextMc(false);
+nextDict(false);
+nextPhone(false);
+
+</script>
+</body>
+</html>

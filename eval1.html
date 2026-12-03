@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>CIREFE DEB-B · 今晚笔试 9大考点完整复习与测试版</title>
+  <script src="./assets/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --background: #f8fafc; --foreground: #0f172a; --card: #ffffff;
+      --secondary: #f1f5f9; --muted-foreground: #475569; --border: #e2e8f0;
+      --primary: #2563eb; --primary-foreground: #ffffff;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0b1120; --foreground: #f1f5f9; --card: #111827;
+        --secondary: #1e293b; --muted-foreground: #94a3b8; --border: #1f2937;
+        --primary: #3b82f6; --primary-foreground: #ffffff;
+      }
+    }
+    
+    .speak, .audio-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--secondary);
+      color: var(--foreground);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      transition: all 0.14s ease;
+      text-align: left;
+    }
+    .speak:hover, .audio-btn:hover { border-color: var(--primary); transform: translateY(-1px); }
+    .speak.playing, .audio-btn.playing {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    body.blind-mode .fr-txt { filter: blur(6px); user-select: none; transition: filter 0.18s ease; }
+    body.blind-mode .speak:hover .fr-txt { filter: blur(0); }
+    .section { display: none; }
+    .section.active { display: block; }
+    .ans-ok { border-color: #16a34a !important; }
+    .ans-bad { border-color: #dc2626 !important; }
+
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased">
+  <div class="bg-[var(--secondary)] border-b border-[var(--border)] px-4 py-1.5 text-xs flex flex-wrap items-center justify-center gap-2.5">
+    <a href="./index.html" class="underline hover:text-[var(--primary)]">🏠 云端总入口</a>
+    <span>·</span>
+    <a href="./eval2.html" class="underline hover:text-[var(--primary)]">🎯 Éval 2 (L6–11)</a>
+    <span>·</span>
+    <span class="font-bold text-[var(--primary)]">📘 Éval 1 (L0–5)</span>
+    <span>·</span>
+    <a href="./numbers_listening.html" class="underline hover:text-[var(--primary)]">🔢 数字听力</a>
+    <span>·</span>
+    <a href="./exam.html" class="underline hover:text-[var(--primary)]">📝 冲刺三卷</a>
+  </div>
+
+  <header class="sticky top-0 z-40 bg-[var(--card)] border-b border-[var(--border)] px-4 py-3 shadow-sm">
+    <div class="max-w-6xl mx-auto">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 class="text-base font-bold text-[var(--foreground)]">🎯 CIREFE DEB-B · 今晚笔试 (11月17日 18h15) 9大考点全集 &amp; 测试版</h1>
+          <p class="text-xs text-[var(--muted-foreground)]">100% 紧扣 Margot Ziaja 老师邮件通知的 9 项笔试范围 · 零遗漏全收录 · 巴黎原声自然连读点击即听</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <select id="rateSelect" class="bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-xs outline-none">
+            <option value="1" selected>1.0x 考场原速</option>
+            <option value="0.85">0.85x 清晰跟读</option>
+            <option value="0.72">0.72x 慢速拆音</option>
+          </select>
+          <button id="blindToggleBtn" onclick="toggleBlindMode()" class="bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-xs font-medium hover:border-[var(--primary)]">
+            👂 盲听：关
+          </button>
+          <button onclick="stopSpeech()" class="bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-xs font-medium hover:border-[var(--primary)]">
+            ⏹ 停止
+          </button>
+        </div>
+      </div>
+
+      <nav id="navTabs" class="flex gap-1.5 overflow-x-auto pt-2.5">
+        <button data-tab="sec-p0" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">00 · 9大考点与避坑</button>
+        <button data-tab="sec-p1" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-semibold bg-[var(--secondary)] text-[var(--muted-foreground)]">01 · 字母与拼读 (36词)</button>
+        <button data-tab="sec-p2" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-semibold bg-[var(--secondary)] text-[var(--muted-foreground)]">02 · 自我介绍与大小写</button>
+        <button data-tab="sec-p3" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-semibold bg-[var(--secondary)] text-[var(--muted-foreground)]">03 · 介绍他人 (单/复数)</button>
+        <button data-tab="sec-p45" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-semibold bg-[var(--secondary)] text-[var(--muted-foreground)]">04–05 · 9维提问与回答</button>
+        <button data-tab="sec-p67" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-semibold bg-[var(--secondary)] text-[var(--muted-foreground)]">06–07 · 26国籍/29职业/阴阳性</button>
+        <button data-tab="sec-p8" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-semibold bg-[var(--secondary)] text-[var(--muted-foreground)]">08 · 6+1动词全表(肯/否/疑)</button>
+        <button data-tab="sec-p9" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-semibold bg-[var(--secondary)] text-[var(--muted-foreground)]">09 · 0–100全数表与电话</button>
+        <button data-tab="sec-test" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-semibold bg-[var(--secondary)] text-[var(--muted-foreground)]">📝 今晚笔试全真模拟卷</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto p-4 space-y-4 pb-20">
+
+    <!-- 00 · 总览与笔试扣分避坑 -->
+    <section id="sec-p0" class="section active space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold">📌 老师邮件通知：今晚笔试 (Évaluation écrite) 9 大必考清单</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">时间：今晚 18h15–19h15（限时 1 小时）· 地点：Salle D 404 · 教师：Margot ZIAJA · 点击任意考纲卡片直达完整资料</p>
+          </div>
+          <button onclick="switchTab('sec-test')" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)]">📝 直接开刷今晚笔试全真模拟卷</button>
+        </div>
+        <div id="emailGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm space-y-2.5">
+        <h2 class="text-base font-bold">🚨 笔试最容易白丢分的 10 个拼写与语法陷阱（考前必看！）</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
+          <div class="p-3 rounded-lg bg-[var(--secondary)] border border-[var(--border)]">
+            <strong>1. 年龄绝对用 <code>avoir</code>，不能用 <code>être</code></strong>
+            <p class="text-[var(--muted-foreground)] mt-0.5">✅ <code>J’ai 25 ans. / Ils ont 35 ans.</code> ｜ ❌ <code>Je suis 25 ans.</code></p>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--secondary)] border border-[var(--border)]">
+            <strong>2. 复数动词词尾 <code>-ent</code> 不发音但必写</strong>
+            <p class="text-[var(--muted-foreground)] mt-0.5">✅ <code>Ils/elles regardent, parlent, travaillent</code> ｜ ❌ 照抄讲义笔误 <code>Ils regarde</code></p>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--secondary)] border border-[var(--border)]">
+            <strong>3. <code>adresse</code> 是阴性，疑问词用 <code>Quelle</code></strong>
+            <p class="text-[var(--muted-foreground)] mt-0.5">✅ <code>Quelle est ton adresse e-mail ?</code> ｜ ❌ 讲义笔误 <code>Quel est ton adresse</code></p>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--secondary)] border border-[var(--border)]">
+            <strong>4. 女性的“姓/名”物主代词依然用 <code>son</code></strong>
+            <p class="text-[var(--muted-foreground)] mt-0.5">✅ <code>Son prénom est Camille. Son nom est Lebas.</code>（因 nom/prénom 本身是阳性）</p>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--secondary)] border border-[var(--border)]">
+            <strong>5. <code>80</code> 与 <code>81–99</code> 的 <code>s</code> 与 <code>et</code> 陷阱</strong>
+            <p class="text-[var(--muted-foreground)] mt-0.5">✅ <code>80 quatre-vingts</code>(有s) · <code>81 quatre-vingt-un</code>(无s无et) · <code>71 soixante et onze</code>(有et)</p>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--secondary)] border border-[var(--border)]">
+            <strong>6. 国籍、语言、星期月份一律小写</strong>
+            <p class="text-[var(--muted-foreground)] mt-0.5">✅ <code>Je suis chinois. Je parle français. Nous sommes mardi.</code>（仅城市/国家/人名大写）</p>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--secondary)] border border-[var(--border)]">
+            <strong>7. <code>nous étudions</code> 词干里的 <code>i</code> 不能丢</strong>
+            <p class="text-[var(--muted-foreground)] mt-0.5">✅ <code>nous étudions, vous étudiez</code> ｜ ❌ <code>nous étudons</code></p>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--secondary)] border border-[var(--border)]">
+            <strong>8. <code>être + 职业</code> 不加 <code>un/une</code></strong>
+            <p class="text-[var(--muted-foreground)] mt-0.5">✅ <code>Il est médecin. Elle est étudiante.</code>（介绍某人用 <code>C’est un médecin</code> 时才加）</p>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--secondary)] border border-[var(--border)]">
+            <strong>9. 否定句冠词变化：<code>avoir</code> 后变 <code>de</code></strong>
+            <p class="text-[var(--muted-foreground)] mt-0.5">✅ <code>Je n’ai pas de téléphone.</code> ｜ ✅ <code>Ce n’est pas une table.</code>（<code>c’est</code> 后保留）</p>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--secondary)] border border-[var(--border)]">
+            <strong>10. 阴性重音符号别漏写</strong>
+            <p class="text-[var(--muted-foreground)] mt-0.5">✅ <code>cuisinière, boulangère, policière, infirmière</code>（<code>-ier/-er</code> 变阴性中间加 <code>è</code>！）</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 01 · L'alphabet -->
+    <section id="sec-p1" class="section space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold">🔤 考点 1 · 法语 26 个字母全表 (L’alphabet)</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">笔试必考“听字母写单词/姓名”！标 ⭐ 为最容易听混的字母（E, G, H, J, Q, R, U, W, Y）</p>
+          </div>
+          <button onclick="playAlphabetAll()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">▶️ 连播 A–Z</button>
+        </div>
+        <div id="alphabetGrid" class="grid grid-cols-4 sm:grid-cols-7 gap-2"></div>
+
+        <div class="pt-3 border-t border-[var(--border)]">
+          <h3 class="text-xs font-bold mb-2">✨ 重音符号与特殊字符拼读法（听到 <code>accent aigu / deux L / cédille</code> 别慌！）</h3>
+          <div id="accentTermsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2"></div>
+        </div>
+
+        <div class="pt-3 border-t border-[var(--border)]">
+          <h3 class="text-xs font-bold mb-2">🗣️ 拼写问答高频句型</h3>
+          <div id="spellPhrasesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm space-y-2.5">
+        <h2 class="text-base font-bold">📋 老师 Séance 2 / 6 / 7 全部 36 个拼读原词点读库（可听逐字母拼读 + 整词读音）</h2>
+        <div id="teacherSpellGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2"></div>
+      </div>
+    </section>
+
+    <!-- 02 · Se présenter -->
+    <section id="sec-p2" class="section space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm space-y-3">
+        <h2 class="text-base font-bold">🪪 考点 2 · 自我介绍全要素拆解 (Se présenter · 8 步写出满分作文)</h2>
+        <div id="selfIntroBlocks" class="space-y-2"></div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm space-y-3">
+        <h2 class="text-base font-bold">📄 满分完整自我介绍范文 (含 Séance 8《Les activités de Paul》)</h2>
+        <div id="selfIntroFulls" class="space-y-3"></div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm space-y-2">
+        <h2 class="text-base font-bold">🔠 笔试大小写硬性规定 (L’usage des majuscules)</h2>
+        <div id="capRulesBox" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
+      </div>
+    </section>
+
+    <!-- 03 · Présenter une personne -->
+    <section id="sec-p3" class="section space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm space-y-3">
+        <h2 class="text-base font-bold">👥 考点 3 · 介绍他人全模板（单数 Il/Elle + 双人复数 Ils/Elles + 姓/名物主词）</h2>
+        <p class="text-xs text-[var(--muted-foreground)]">涵盖《exercices de révision》《Bilan N°1》全部真实出题模板！注意观察第三人称动词变位与阴阳性变化</p>
+        <div id="personTemplates" class="space-y-3"></div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm space-y-3">
+        <h2 class="text-base font-bold">🤝 问候、介绍句型 &amp; 重读人称代词 (moi, toi, lui, elle, vous)</h2>
+        <div id="greetingsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
+        <h3 class="text-xs font-bold pt-2 border-t border-[var(--border)]">重读人称代词 (Pronoms toniques)</h3>
+        <div id="toniquesGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2"></div>
+      </div>
+    </section>
+
+    <!-- 04-05 · Poser & Répondre aux questions -->
+    <section id="sec-p45" class="section space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm space-y-3">
+        <h2 class="text-base font-bold">💬 考点 4 &amp; 5 · 提问与回答全集（完整覆盖邮件点名的 9 大维度！）</h2>
+        <p class="text-xs text-[var(--muted-foreground)]">笔试必考“看答句写问句”与“看问句填答句”。熟记 <code>tu</code> 与 <code>vous</code> 两种问法，以及直陈语序、<code>est-ce que</code>、倒装语序三种合法问句形式！</p>
+        <div id="qaThemesBox" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- 06-07 · Nationalités, Professions, M/F, Pluriel -->
+    <section id="sec-p67" class="section space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm space-y-3">
+        <h2 class="text-base font-bold">🌍 考点 6 &amp; 7 (上) · 国家、国籍 (26 组全) 与对应语言词汇表</h2>
+        <p class="text-xs text-[var(--muted-foreground)]">一表打通“国家 (大写+介词) / 阳性国籍 / 阴性国籍 / 语言 (小写)”。标 ★ 为老师讲义与《Interactions》原词</p>
+        <div id="natTableFull" class="overflow-x-auto"></div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm space-y-3">
+        <h2 class="text-base font-bold">💼 考点 6 &amp; 7 (下) · 职业词汇与阴阳性规律全表 (29 组全)</h2>
+        <div id="profTableFull" class="overflow-x-auto"></div>
+        <h3 class="text-xs font-bold pt-2 border-t border-[var(--border)]">🏢 常见工作地点搭配 (travailler dans / chez / à)</h3>
+        <div id="workplacesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm space-y-2">
+        <h2 class="text-base font-bold">🔀 单数变复数专项 (Singulier → Pluriel)</h2>
+        <div id="plurielGrid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+      </div>
+    </section>
+
+    <!-- 08 · Conjugaison des 6 verbes (+ s'appeler) -->
+    <section id="sec-p8" class="section space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm space-y-3">
+        <h2 class="text-base font-bold">⚡ 考点 8 · 邮件点名 6 大必考动词 (+ s’appeler) 完整变位（肯定 / 否定 / 疑问）</h2>
+        <p class="text-xs text-[var(--muted-foreground)]">涵盖 <code>être, avoir, parler, travailler, habiter, étudier</code> + <code>s’appeler</code> 全部 6 个人称的肯定、否定 (<code>ne…pas</code>) 与疑问形式，点击动词切换，或查看下方汇总总表</p>
+        <div id="verbSelector" class="flex flex-wrap gap-1.5"></div>
+        <div id="verbDetailBox"></div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm space-y-2">
+        <h2 class="text-base font-bold">📊 6 大必考动词肯定形式一图总览</h2>
+        <div id="allVerbsSummary" class="overflow-x-auto"></div>
+      </div>
+    </section>
+
+    <!-- 09 · Les nombres et les chiffres -->
+    <section id="sec-p9" class="section space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm space-y-3">
+        <h2 class="text-base font-bold">🔢 考点 9 · 数字 0–100 全数表（一个不漏 · 点击即听标准巴黎读音！）</h2>
+        <div class="p-3.5 rounded-xl bg-[var(--secondary)] border border-[var(--border)] flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-3">
+            <input type="number" id="numInput" min="0" max="100" value="71" oninput="updateNumExplorer(this.value)" class="w-20 text-center text-lg font-bold rounded-lg bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] py-1" />
+            <input type="range" id="numSlider" min="0" max="100" value="71" oninput="updateNumExplorer(this.value)" class="w-40" />
+            <div>
+              <div id="numWordOut" class="text-base font-bold">soixante et onze</div>
+              <div id="numLogicOut" class="text-xs text-[var(--muted-foreground)]">拆分逻辑：60 + 11（71 加 et）</div>
+            </div>
+          </div>
+          <button onclick="speakExplorerNum()" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">🔊 朗读</button>
+        </div>
+
+        <div id="all101NumbersGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-1.5"></div>
+
+        <div class="p-3 rounded-xl bg-[var(--secondary)] border border-[var(--border)] text-xs space-y-1.5">
+          <div><strong>📌 100 以上大数扩展（Séance 3 PDF）：</strong><span id="bigNumsRow" class="inline-flex flex-wrap gap-1.5 ml-1"></span></div>
+          <div><strong>📌 拼写铁律：</strong><code>21/31/41/51/61/71</code> 中间加 <code>et</code>；<code>80 = quatre-vingts</code>（有 s），<code>81–99</code> 中 <code>vingt</code> 去掉 s 且不加 <code>et</code>！</div>
+        </div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm space-y-3">
+        <h2 class="text-base font-bold">🎂 年龄连读 (neuf‿ans 浊化为 /v/) · 电话两位一组 · 邮箱符号 · 星期月份</h2>
+        <div id="agePronBox" class="flex flex-wrap gap-1.5"></div>
+        <div class="p-3 rounded-xl bg-[var(--secondary)] border border-[var(--border)] text-xs space-y-2">
+          <div><strong>📞 法国电话（两位一组）：</strong><span id="phonesRow" class="inline-flex flex-wrap gap-1.5 ml-1"></span></div>
+          <div><strong>✉️ 邮箱符号：</strong><span id="emailSymRow" class="inline-flex flex-wrap gap-1.5 ml-1"></span></div>
+          <div><strong>📅 星期（小写）：</strong><span id="daysRow" class="inline-flex flex-wrap gap-1 ml-1"></span></div>
+          <div><strong>🗓️ 月份（小写）：</strong><span id="monthsRow" class="inline-flex flex-wrap gap-1 ml-1"></span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 📝 今晚笔试全真模拟卷 -->
+    <section id="sec-test" class="section space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="text-base font-bold">📝 今晚笔试全真模拟卷（9 项邮件考点全覆盖 · 满分 20 分）</h2>
+            <span id="liveScoreBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)]">待批改 · / 20</span>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)]">逐一测试：字母拼写听写、数字/电话/邮箱听写、数字法语拼写、6大动词(肯/否)、阴阳性复数、9维提问与短文写作</p>
+        </div>
+        <div class="flex flex-wrap gap-2 text-xs">
+          <span id="timerDisplay" class="px-2.5 py-1.5 rounded-lg bg-[var(--secondary)] border border-[var(--border)] font-mono font-semibold">⏱ 60:00</span>
+          <button onclick="toggleTimer()" id="timerBtn" class="px-2.5 py-1.5 rounded-lg bg-[var(--secondary)] border border-[var(--border)] font-medium">开始计时</button>
+          <button onclick="gradeTest()" class="px-4 py-1.5 rounded-lg font-bold bg-[var(--primary)] text-[var(--primary-foreground)]">✅ 交卷并批改 (/20)</button>
+          <button onclick="resetTest()" class="px-2.5 py-1.5 rounded-lg bg-[var(--secondary)] border border-[var(--border)]">🔄 重做</button>
+        </div>
+      </div>
+
+      <div id="scoreReport" style="display:none" class="bg-[var(--card)] border-2 border-[var(--primary)] rounded-xl p-5 shadow-sm"></div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm space-y-3">
+        <h3 class="text-sm font-bold">Test 1 · 字母拼写听写 (L’alphabet · 6 × 0.5 = 3.0 pts)</h3>
+        <div id="t1Box" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm space-y-3">
+        <h3 class="text-sm font-bold">Test 2 · 数字听写与法语拼写 (Les nombres · 听力 6×0.5 + 拼写 10×0.3 = 6.0 pts)</h3>
+        <div id="t2ListenBox" class="space-y-2"></div>
+        <div class="pt-2 border-t border-[var(--border)]">
+          <div class="text-xs font-bold mb-2">用法语字母拼写下列数字（注意连字符 <code>-</code>、<code>et</code> 和 <code>80</code> 的 <code>-s</code>）：</div>
+          <div id="t2WriteBox" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm space-y-2.5">
+        <h3 class="text-sm font-bold">Test 3 · 考纲 6 大动词变位填空（肯定 + 否定 · 12 × 0.3 = 3.6 pts）</h3>
+        <div id="t3Box" class="space-y-2"></div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm space-y-2.5">
+        <h3 class="text-sm font-bold">Test 4 · 国籍与职业阴阳性 &amp; 复数转换 (10 × 0.3 = 3.0 pts)</h3>
+        <div id="t4Box" class="space-y-2"></div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm space-y-2.5">
+        <h3 class="text-sm font-bold">Test 5 · 邮件 9 大信息维度“看回答写问句”全测 (9 × 0.3 = 2.7 pts · 共 18.3 分+写作1.7分≈20分)</h3>
+        <div id="t5Box" class="space-y-2.5"></div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm space-y-3">
+        <h3 class="text-sm font-bold">Test 6 · 介绍人物短文笔试写作 (Présenter une personne · 1.7 pts)</h3>
+        <div id="t6Box"></div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm space-y-3">
+        <h3 class="text-sm font-bold">🎤 附：延期后的口语考试 (Évaluation orale) 6 关热身速查</h3>
+        <div id="oralBox" class="space-y-2"></div>
+      </div>
+    </section>
+
+  </main>
+
+<script>
+const DATA = {"meta": {"teacher": "Margot ZIAJA (malgorzata.ziaja@univ-rennes2.fr)", "room": "Salle D 404", "written": "Jeudi 12 novembre 2026 · 18h15–19h15 (1 heure)", "oral": "Mardi 17 novembre 2026 · 18h15–19h15 (1ère heure)", "emailPoints": [{"id": "1", "tab": "p1", "fr": "L’alphabet", "cn": "26 字母读音、重音符号拼读与姓名/高频词听写"}, {"id": "2", "tab": "p2", "fr": "Se présenter", "cn": "自我介绍全要素（称呼、名/姓、年龄、国籍、城市、职业、语言、联系方式）"}, {"id": "3", "tab": "p3", "fr": "Présenter une personne", "cn": "介绍他人（单数 Il/Elle 与双人复数 Ils/Elles 全模板）"}, {"id": "4", "tab": "p45", "fr": "Poser des questions (9 thèmes)", "cn": "9 大指定信息维度提问（熟人 tu 与礼貌 vous 全问法）"}, {"id": "5", "tab": "p45", "fr": "Répondre aux questions", "cn": "9 大维度准确应答 + 重读代词 moi/toi/lui/elle + 常见扣分陷阱"}, {"id": "6", "tab": "p67", "fr": "Vocabulaire : nationalités & professions", "cn": "26 组国家/国籍/语言 + 29 组职业 + 8 种工作地点"}, {"id": "7", "tab": "p67", "fr": "Masculin et féminin (+ pluriel)", "cn": "国籍、职业、形容词阴阳性变位规则与单复数同步变化"}, {"id": "8", "tab": "p8", "fr": "Conjugaison des 6 verbes (+ s’appeler)", "cn": "être, avoir, parler, travailler, habiter, étudier 肯定/否定/疑问完整变位"}, {"id": "9", "tab": "p9", "fr": "Les nombres et les chiffres", "cn": "0–100 完整数表 + 年龄连读 + 电话两位一组报数 + 邮箱符号"}]}, "accentTerms": [{"sym": "é", "name": "e accent aigu", "tts": "é accent aigu", "ex": "Éric (é accent aigu - R - I - C)", "exTts": "é accent aigu, ère, i, cé"}, {"sym": "è / à", "name": "e / a accent grave", "tts": "e accent grave", "ex": "Hélène / à Paris", "exTts": "e accent grave, a accent grave"}, {"sym": "ê / â", "name": "e / a accent circonflexe", "tts": "e accent circonflexe", "ex": "vous êtes / quel âge", "exTts": "e accent circonflexe"}, {"sym": "ë / ï", "name": "e / i tréma", "tts": "i tréma", "ex": "Hanoï / Noël", "exTts": "i tréma, e tréma"}, {"sym": "ç", "name": "c cédille", "tts": "cé cédille", "ex": "français (F-R-A-N-Ç-A-I-S)", "exTts": "effe, ère, a, ène, cé cédille, a, i, esse"}, {"sym": "d’", "name": "d apostrophe", "tts": "dé apostrophe", "ex": "d’Argent / d’identité", "exTts": "dé apostrophe"}, {"sym": "LL / MM", "name": "deux « L » / deux « M »", "tts": "deux elle", "ex": "Juillet (J-U-I-deux L-E-T)", "exTts": "ji, u, i, deux elle, euh, té"}], "spellPhrases": [{"fr": "Ça s’écrit comment ?", "cn": "这个怎么拼写？"}, {"fr": "Comment ça s’écrit ?", "cn": "怎么拼写？"}, {"fr": "Vous pouvez épeler votre nom, s’il vous plaît ?", "cn": "请您拼写一下您的姓可以吗？"}, {"fr": "Mon prénom s’écrit J, I, N, L, O, N, G.", "cn": "我的名拼作 J-I-N-L-O-N-G。", "tts": "Mon prénom s’écrit : ji, i, ène, elle, o, ène, gé"}], "teacherSpellWords": [{"w": "BORDEAUX", "cat": "Séance 2 城市"}, {"w": "BONSOIR", "cat": "Séance 2 问候"}, {"w": "MAISON", "cat": "Séance 2 词汇"}, {"w": "JUILLET", "cat": "Séance 2 月份"}, {"w": "JUIN", "cat": "Séance 2 月份"}, {"w": "BANQUE", "cat": "Séance 2 地点"}, {"w": "ORANGE", "cat": "Séance 2 词汇"}, {"w": "JAUNE", "cat": "Séance 2 词汇"}, {"w": "PISCINE", "cat": "Séance 2 词汇"}, {"w": "CUISINIER", "cat": "Séance 2 职业"}, {"w": "BOUTIQUE", "cat": "Séance 2/6 词汇"}, {"w": "MUSICIEN", "cat": "Séance 2 职业"}, {"w": "GARAGE", "cat": "Séance 2 词汇"}, {"w": "PROFESSEUR", "cat": "Séance 2 职业"}, {"w": "OCTOBRE", "cat": "Séance 6 月份"}, {"w": "HABITER", "cat": "Séance 6 动词"}, {"w": "BELGIQUE", "cat": "Séance 6 国家"}, {"w": "AUSTRALIEN", "cat": "Séance 6 国籍"}, {"w": "JOURNALISTE", "cat": "Séance 6 职业"}, {"w": "CHRISTOPHE", "cat": "Séance 6 人名"}, {"w": "MICHELLE", "cat": "Séance 6 人名"}, {"w": "LEROY", "cat": "Séance 6 姓氏"}, {"w": "DUJARDIN", "cat": "Séance 6 姓氏"}, {"w": "ARTHUR", "cat": "Séance 6 人名"}, {"w": "RICHARD", "cat": "Séance 6 姓氏"}, {"w": "MOREAU", "cat": "Séance 6 姓氏"}, {"w": "AUDREY", "cat": "Séance 6 人名"}, {"w": "CAMILLE", "cat": "Séance 6 人名"}, {"w": "SARAH", "cat": "Séance 6 人名"}, {"w": "BIENVENUE", "cat": "Séance 6 欢迎"}, {"w": "JULIEN", "cat": "Séance 6 人名"}, {"w": "JEANNE", "cat": "Séance 6 人名"}, {"w": "DIOUF", "cat": "Séance 7 姓氏"}, {"w": "LEBAS", "cat": "Séance 7 姓氏"}, {"w": "DUPOND", "cat": "Séance 7 姓氏"}, {"w": "ÉRIC", "cat": "L1 重音人名"}], "greetingsAndPolite": [{"fr": "Bonjour Madame ! / Bonjour Monsieur !", "cn": "老师/先生您好！（进考场第一句）"}, {"fr": "Bonsoir ! / Salut !", "cn": "晚上好！/ 嗨！（熟人/同伴）"}, {"fr": "Enchanté ! (男) / Enchantée ! (女)", "cn": "幸会！"}, {"fr": "Ravi de faire votre connaissance. / Ravie de vous connaître.", "cn": "很高兴认识您（男用 ravi / 女用 ravie）"}, {"fr": "Je vous présente Sophie. / Voici Julien.", "cn": "我向您介绍 Sophie。/ 这位是 Julien。"}, {"fr": "On se tutoie ? — Oui, avec plaisir !", "cn": "我们可以用 tu 互相称呼吗？— 很乐意！"}, {"fr": "Au revoir ! À bientôt ! Bonne journée ! Bonne soirée !", "cn": "再见！回头见！祝您今天/今晚愉快！"}], "toniques": [{"pair": "je → moi", "fr": "Moi, je m’appelle Jinlong. Moi aussi !", "cn": "强调自己 / 附和“我也是！”"}, {"pair": "tu → toi", "fr": "Et toi, tu habites où ? Avec toi.", "cn": "反问熟人“你呢？” / 介词后"}, {"pair": "il → lui", "fr": "Lui, il est italien. Il s’appelle Nicolas.", "cn": "男性重读是 lui（不要误用 il！）"}, {"pair": "elle → elle", "fr": "Elle, elle est espagnole. Avec elle.", "cn": "女性重读与主语同形"}, {"pair": "vous → vous", "fr": "Très bien, merci ! Et vous ?", "cn": "礼貌反问“您呢？”"}], "selfIntroBlocks": [{"step": "1. 打招呼 + 姓名（区分名 prénom 与姓 nom）", "fr": "Bonjour ! Je m’appelle Jinlong. Mon prénom est Jinlong.", "cn": "注意：Mon nom de famille est ___，Mon prénom est ___。"}, {"step": "2. 年龄（必须用 avoir，绝不用 être！）", "fr": "J’ai vingt-cinq ans.", "cn": "请按自己真实年龄替换（如 vingt-quatre / vingt-six ans）"}, {"step": "3. 国籍（用 être，国籍形容词小写）", "fr": "Je suis chinois.", "cn": "女生说 Je suis chinoise."}, {"step": "4. 居住地与住址（à + 城市，en + 阴性国家）", "fr": "J’habite à Rennes, en France, à côté de l’université.", "cn": "可选补充：en centre-ville / dans un appartement"}, {"step": "5. 职业 / 学业与工作地点（不加 un/une）", "fr": "Je suis doctorant à CentraleSupélec.", "cn": "或：Je suis étudiant(e) à l’université Rennes 2."}, {"step": "6. 会说的语言（语言名小写，et 后不联诵）", "fr": "Je parle chinois et anglais, et j’étudie le français.", "cn": "注意 chinois et // anglais"}, {"step": "7. 联系方式（被问到时自然报出）", "fr": "Mon numéro de téléphone, c’est le 06 82 15 65 98. Mon adresse e-mail, c’est jinlong@univ-rennes2.fr.", "tts": "Mon numéro de téléphone, c’est le zéro six, quatre-vingt-deux, quinze, soixante-cinq, quatre-vingt-dix-huit. Mon adresse e-mail, c’est jinlong, arobase, univ, tiret, rennes deux, point f r.", "cn": "电话两位一组；@=arobase, .=point, -=tiret"}, {"step": "8. 补充喜好（口语加分项）", "fr": "Le week-end, j’aime la photographie et la randonnée, mais je n’aime pas la télévision.", "cn": "加上 et / mais 句型更丰富自然"}], "selfIntroFulls": [{"title": "个人自我介绍 · 考场 45 秒完整流畅版（男性模板）", "fr": "Bonjour ! Je m’appelle Jinlong. J’ai vingt-cinq ans. Je suis chinois. J’habite à Rennes, en France, à côté de l’université. Je suis doctorant à CentraleSupélec. Je parle chinois et anglais, et j’étudie le français. Le week-end, j’aime la photographie et la randonnée.", "cn": "你好！我叫 Jinlong，25 岁，是中国人。我住在法国雷恩大学附近。我在 CentraleSupélec 读博士。我会说中文和英语，正在学法语。周末我喜欢摄影和徒步。"}, {"title": "个人日常动词串联模板 · Séance 8《Les activités de Paul》", "fr": "J’habite à Paris. Je travaille dans une entreprise française. Je parle anglais et français au bureau. J’étudie le français avec un professeur. À midi, je mange un sandwich. Le soir, je regarde la télévision. Le samedi, je joue au tennis.", "cn": "老师第 8 次课原题短文：把 habiter, travailler, parler, étudier 完美串联进日常介绍。"}], "personTemplates": [{"title": "男性单数模板（Séance 6：Nicolas）", "fr": "Il s’appelle Nicolas. Il habite à Rome. Il est italien. Il est cuisinier. Il parle italien et anglais. Il travaille dans un restaurant.", "cn": "他叫 Nicolas，住罗马，意大利人，厨师，说意/英语，在餐厅工作。"}, {"title": "女性单数模板（Séance 7：Anne Petit）", "fr": "Elle s’appelle Anne Petit. Elle a vingt-neuf ans. Elle habite à Lyon et elle parle français et espagnol. Elle est espagnole. Elle est pianiste. Elle adore l’opéra et le sport, mais elle n’aime pas la natation.", "cn": "她叫 Anne Petit，29 岁，住里昂，说西/法语，西班牙人，钢琴家，爱歌剧运动，不喜欢游泳。"}, {"title": "男性单数完整卡片（Séance 7 Bilan：Alexandros Constantinou）", "fr": "Il s’appelle Alexandros Constantinou. Il a vingt-cinq ans. Il est grec. Il habite à Athènes. Il est étudiant.", "cn": "注意：希腊人阳性是 grec。"}, {"title": "女性单数完整卡片（Séance 7 Bilan：Erika Kovacs）", "fr": "Elle s’appelle Erika Kovacs. Elle a trente ans. Elle est hongroise. Elle habite à Budapest. Elle est coiffeuse.", "cn": "注意：匈牙利人阴性 hongroise，女理发师 coiffeuse。"}, {"title": "双人复数压轴模板（Séance 7 Bilan：Mei et Liam Fang）", "fr": "Ils s’appellent Mei et Liam Fang. Ils ont trente-cinq et quarante ans. Ils sont chinois. Ils habitent à Pékin. Ils sont boulangers.", "cn": "注意全部用复数：Ils s’appellent / Ils ont / Ils sont / Ils habitent！"}, {"title": "女性姓/名物主代词模板（Séance 7 联系卡：Fatima El Ouamad）", "fr": "Elle s’appelle Fatima El Ouamad. Son prénom est Fatima. Son nom est El Ouamad.", "cn": "极易错：无论男女，prénom 和 nom 都是阳性名词，所以永远用 Son prénom / Son nom！"}], "capitalizationRules": [{"ok": true, "rule": "必须大写", "ex": "句首（Il est…）、人名（Paul）、城市（Rennes）、国家（la France）、公司/街道名（CentraleSupélec）"}, {"ok": false, "rule": "绝不大写", "ex": "句中主语代词（je, tu, il）、国籍形容词（chinois, française）、语言名词（français, anglais）、星期与月份（jeudi, novembre）"}], "qaThemes": [{"num": "1", "dim": "nom et prénom（姓名）", "vous": ["Comment vous appelez-vous ?", "Vous vous appelez comment ?", "Quel est votre nom / prénom ?"], "tu": ["Tu t’appelles comment ?", "Comment tu t’appelles ?", "Comment t’appelles-tu ?"], "ans": ["Je m’appelle Jinlong.", "Moi, c’est Jinlong.", "Mon prénom est Jinlong, mon nom est ___."], "trap": "区分 nom de famille (姓) 与 prénom (名)；拼写问法：Comment ça s’écrit ?"}, {"num": "2", "dim": "adresse（住址 / 居住城市）", "vous": ["Vous habitez où ?", "Où habitez-vous ?", "Quelle est votre adresse ?"], "tu": ["Tu habites où ?", "Où habites-tu ?", "Quelle est ton adresse ?"], "ans": ["J’habite à Rennes, en France.", "J’habite au 6 rue Saint-Michel, à Rennes.", "J’habite à côté de l’université."], "trap": "adresse 是阴性，必须写 Quelle est ton‿adresse ?（用 ton 是因元音 a 开头防撞音！）"}, {"num": "3", "dim": "numéro de téléphone（电话号码）", "vous": ["Quel est votre numéro de téléphone ?", "Vous avez un numéro de portable ?"], "tu": ["Quel est ton numéro de téléphone ?", "Tu as un numéro de portable ?"], "ans": ["Mon numéro de téléphone, c’est le 06 82 15 65 98.", "Oui, c’est le 06 79 72 63 28."], "ansTts": ["Mon numéro de téléphone, c’est le zéro six, quatre-vingt-deux, quinze, soixante-cinq, quatre-vingt-dix-huit.", "Oui, c’est le zéro six, soixante-dix-neuf, soixante-douze, soixante-trois, vingt-huit."], "trap": "numéro 是阳性，用 Quel；法国电话 10 位按两位一组报读"}, {"num": "4", "dim": "adresse e-mail（电子邮箱）", "vous": ["Quelle est votre adresse e-mail ?", "Vous avez une adresse électronique ?"], "tu": ["Quelle est ton adresse e-mail ?", "Tu as une adresse e-mail ?"], "ans": ["Mon adresse e-mail, c’est jinlong@univ-rennes2.fr."], "ansTts": ["Mon adresse e-mail, c’est jinlong, arobase, univ, tiret, rennes deux, point f r."], "trap": "切勿照抄讲义笔误 Quel！正确必须是 Quelle est ton‿adresse e-mail ?"}, {"num": "5", "dim": "langues parlées（会说的语言）", "vous": ["Quelles langues vous parlez ?", "Quelles langues parlez-vous ?", "Vous parlez quelles langues ?"], "tu": ["Quelles langues tu parles ?", "Tu parles quelles langues ?", "Quelles langues est-ce que tu parles ?"], "ans": ["Je parle chinois et anglais.", "Je parle français et un peu espagnol."], "trap": "langue 是阴性复数，用 Quelles langues；语言名小写，et 后禁止联诵！"}, {"num": "6", "dim": "profession（职业）", "vous": ["Qu’est-ce que vous faites dans la vie ?", "Quelle est votre profession ?"], "tu": ["Qu’est-ce que tu fais dans la vie ?", "Tu fais quoi dans la vie ?", "Quelle est ta profession ?"], "ans": ["Je suis doctorant.", "Je suis étudiante.", "Je suis médecin."], "trap": "être + 职业不加 un/une（Je suis médecin ✅，不写 Je suis un médecin ❌）"}, {"num": "7", "dim": "nationalité（国籍）", "vous": ["Quelle est votre nationalité ?", "Vous êtes de quelle nationalité ?"], "tu": ["Quelle est ta nationalité ?", "Tu es français / française ?"], "ans": ["Je suis chinois.", "Je suis chinoise.", "Je suis canadienne."], "trap": "nationalité 阴性用 Quelle；回答中男生用阳性、女生用阴性，小写！"}, {"num": "8", "dim": "âge（年龄）", "vous": ["Quel âge avez-vous ?", "Vous avez quel âge ?"], "tu": ["Quel âge as-tu ?", "Tu as quel âge ?"], "ans": ["J’ai vingt-cinq ans.", "Il a vingt-neuf ans.", "Elle a dix-neuf ans."], "trap": "âge 阳性用 Quel；回答必须用 avoir（J’ai … ans），绝对不能用 être！"}, {"num": "9", "dim": "comment ça va ?（近况问候）", "vous": ["Comment allez-vous ?", "Vous allez bien ?"], "tu": ["Comment ça va ?", "Ça va ?", "Comment vas-tu ?"], "ans": ["Très bien, merci ! Et vous ?", "Ça va bien, et toi ?", "Pas mal.", "Pas très bien, bof…"], "trap": "注意连读 Comment‿allez-vous ? (/kɔ.mɑ̃.ta.le.vu/)；回答后礼貌反问 Et vous ? / Et toi ?"}, {"num": "+", "dim": "加分补充：goûts / activités（喜好，Séance 7 复习题）", "vous": ["Quelles activités est-ce que vous aimez ?"], "tu": ["Quelles activités est-ce que tu aimes ?"], "ans": ["J’aime le cinéma et le théâtre.", "J’adore le sport, mais je n’aime pas la natation."], "trap": "喜好动词 aimer / adorer / détester 后保留定冠词 le / la / l’ / les"}], "nationalitiesFull": [{"cn": "中国", "country": "la Chine (en Chine)", "m": "chinois", "f": "chinoise", "lang": "le chinois", "rule": "-ois → -oise (/wa/ → /waz/)", "star": true}, {"cn": "法国", "country": "la France (en France)", "m": "français", "f": "française", "lang": "le français", "rule": "-ais → -aise (/ɛ/ → /ɛz/)", "star": true}, {"cn": "英国", "country": "l’Angleterre (en Angleterre)", "m": "anglais", "f": "anglaise", "lang": "l’anglais", "rule": "-ais → -aise (/z/ 复活)", "star": true}, {"cn": "日本", "country": "le Japon (au Japon)", "m": "japonais", "f": "japonaise", "lang": "le japonais", "rule": "-ais → -aise (/z/ 复活)", "star": true}, {"cn": "葡萄牙", "country": "le Portugal (au Portugal)", "m": "portugais", "f": "portugaise", "lang": "le portugais", "rule": "-ais → -aise (/z/ 复活)", "star": true}, {"cn": "波兰", "country": "la Pologne (en Pologne)", "m": "polonais", "f": "polonaise", "lang": "le polonais", "rule": "-ais → -aise (/z/ 复活)", "star": true}, {"cn": "匈牙利", "country": "la Hongrie (en Hongrie)", "m": "hongrois", "f": "hongroise", "lang": "le hongrois", "rule": "-ois → -oise (Bilan 原词)", "star": true}, {"cn": "塞内加尔", "country": "le Sénégal (au Sénégal)", "m": "sénégalais", "f": "sénégalaise", "lang": "le français / wolof", "rule": "-ais → -aise", "star": false}, {"cn": "德国", "country": "l’Allemagne (en Allemagne)", "m": "allemand", "f": "allemande", "lang": "l’allemand", "rule": "+e (/ɑ̃/ → /ɑ̃d/)", "star": true}, {"cn": "西班牙", "country": "l’Espagne (en Espagne)", "m": "espagnol", "f": "espagnole", "lang": "l’espagnol", "rule": "+e（男女同音 /ɲɔl/）", "star": true}, {"cn": "美国", "country": "les États-Unis (aux États-Unis)", "m": "américain", "f": "américaine", "lang": "l’anglais", "rule": "-ain → -aine (/ɛ̃/ → /ɛn/)", "star": true}, {"cn": "摩洛哥", "country": "le Maroc (au Maroc)", "m": "marocain", "f": "marocaine", "lang": "l’arabe / le français", "rule": "-ain → -aine (/ɛ̃/ → /ɛn/)", "star": false}, {"cn": "墨西哥", "country": "le Mexique (au Mexique)", "m": "mexicain", "f": "mexicaine", "lang": "l’espagnol", "rule": "-ain → -aine", "star": false}, {"cn": "加拿大", "country": "le Canada (au Canada)", "m": "canadien", "f": "canadienne", "lang": "l’anglais / le français", "rule": "-ien → -ienne (/jɛ̃/ → /jɛn/)", "star": true}, {"cn": "意大利", "country": "l’Italie (en Italie)", "m": "italien", "f": "italienne", "lang": "l’italien", "rule": "-ien → -ienne", "star": true}, {"cn": "越南", "country": "le Vietnam (au Vietnam)", "m": "vietnamien", "f": "vietnamienne", "lang": "le vietnamien", "rule": "-ien → -ienne", "star": true}, {"cn": "印度", "country": "l’Inde (en Inde)", "m": "indien", "f": "indienne", "lang": "l’hindi / l’anglais", "rule": "-ien → -ienne", "star": true}, {"cn": "澳大利亚", "country": "l’Australie (en Australie)", "m": "australien", "f": "australienne", "lang": "l’anglais", "rule": "-ien → -ienne", "star": true}, {"cn": "巴西", "country": "le Brésil (au Brésil)", "m": "brésilien", "f": "brésilienne", "lang": "le portugais", "rule": "-ien → -ienne", "star": true}, {"cn": "韩国", "country": "la Corée (en Corée)", "m": "coréen", "f": "coréenne", "lang": "le coréen", "rule": "-éen → -éenne", "star": true}, {"cn": "希腊", "country": "la Grèce (en Grèce)", "m": "grec", "f": "grecque", "lang": "le grec", "rule": "⭐ 特殊：-c → -cque！(Bilan)", "star": true}, {"cn": "土耳其", "country": "la Turquie (en Turquie)", "m": "turc", "f": "turque", "lang": "le turc", "rule": "⭐ 特殊：-c → -que！(同音)", "star": true}, {"cn": "比利时", "country": "la Belgique (en Belgique)", "m": "belge", "f": "belge", "lang": "le français / néerlandais", "rule": "-e 结尾，阴阳同形", "star": true}, {"cn": "俄罗斯", "country": "la Russie (en Russie)", "m": "russe", "f": "russe", "lang": "le russe", "rule": "-e 结尾，阴阳同形", "star": true}, {"cn": "瑞士", "country": "la Suisse (en Suisse)", "m": "suisse", "f": "suisse", "lang": "le français / allemand", "rule": "-e 结尾，阴阳同形", "star": true}, {"cn": "克罗地亚", "country": "la Croatie (en Croatie)", "m": "croate", "f": "croate", "lang": "le croate", "rule": "-e 结尾，阴阳同形", "star": true}], "professionsFull": [{"cn": "大学生", "m": "étudiant", "f": "étudiante", "group": "+e（辅音复活）", "star": true}, {"cn": "博士生", "m": "doctorant", "f": "doctorante", "group": "+e（辅音复活）", "star": true}, {"cn": "高中生", "m": "lycéen", "f": "lycéenne", "group": "-en → -enne", "star": true}, {"cn": "律师", "m": "avocat", "f": "avocate", "group": "+e（/t/ 复活）", "star": true}, {"cn": "作家", "m": "écrivain", "f": "écrivaine", "group": "+e（/ɛ̃/ → /ɛn/）", "star": true}, {"cn": "退休人员", "m": "retraité", "f": "retraitée", "group": "+e（同音）", "star": true}, {"cn": "职员", "m": "employé", "f": "employée", "group": "+e（同音）", "star": false}, {"cn": "音乐家", "m": "musicien", "f": "musicienne", "group": "-ien → -ienne", "star": true}, {"cn": "IT 工程师", "m": "informaticien", "f": "informaticienne", "group": "-ien → -ienne", "star": false}, {"cn": "厨师", "m": "cuisinier", "f": "cuisinière", "group": "-ier → -ière", "star": true}, {"cn": "警察", "m": "policier", "f": "policière", "group": "-ier → -ière", "star": true}, {"cn": "护士", "m": "infirmier", "f": "infirmière", "group": "-ier → -ière", "star": false}, {"cn": "面包师", "m": "boulanger", "f": "boulangère", "group": "-er → -ère", "star": true}, {"cn": "服务员", "m": "serveur", "f": "serveuse", "group": "-eur → -euse", "star": true}, {"cn": "理发师", "m": "coiffeur", "f": "coiffeuse", "group": "-eur → -euse", "star": true}, {"cn": "销售员", "m": "vendeur", "f": "vendeuse", "group": "-eur → -euse", "star": false}, {"cn": "歌手", "m": "chanteur", "f": "chanteuse", "group": "-eur → -euse", "star": false}, {"cn": "演员", "m": "acteur", "f": "actrice", "group": "-teur → -trice", "star": true}, {"cn": "教师 / 教授", "m": "professeur", "f": "professeure", "group": "加 -e（同音）", "star": true}, {"cn": "工程师", "m": "ingénieur", "f": "ingénieure", "group": "加 -e（同音）", "star": true}, {"cn": "记者", "m": "journaliste", "f": "journaliste", "group": "-e 结尾同形", "star": true}, {"cn": "画家", "m": "peintre", "f": "peintre", "group": "-e 结尾同形", "star": true}, {"cn": "飞行员", "m": "pilote", "f": "pilote", "group": "-e 结尾同形", "star": true}, {"cn": "建筑师", "m": "architecte", "f": "architecte", "group": "-e 结尾同形", "star": true}, {"cn": "钢琴家", "m": "pianiste", "f": "pianiste", "group": "-e 结尾同形", "star": true}, {"cn": "牙医", "m": "dentiste", "f": "dentiste", "group": "-e 结尾同形", "star": true}, {"cn": "艺术家", "m": "artiste", "f": "artiste", "group": "-e 结尾同形", "star": true}, {"cn": "医生", "m": "médecin", "f": "médecin", "group": "固定同形词", "star": true}, {"cn": "模特", "m": "mannequin", "f": "mannequin", "group": "固定同形词", "star": true}], "workplaces": [{"fr": "Il travaille dans une banque.", "cn": "他在银行工作"}, {"fr": "Il travaille dans un restaurant.", "cn": "他在餐厅工作"}, {"fr": "Elle travaille dans un café.", "cn": "她在咖啡馆工作"}, {"fr": "Elle travaille dans un magasin / dans une boutique.", "cn": "她在商店 / 精品店工作"}, {"fr": "Il travaille dans un hôpital.", "cn": "他在医院工作"}, {"fr": "Elle travaille dans une école.", "cn": "她在学校工作"}, {"fr": "Je travaille dans une entreprise française.", "cn": "我在一家法国公司工作"}, {"fr": "Elle travaille chez Orange / à la Poste.", "cn": "她在 Orange 公司 / 邮局工作"}], "plurielPairs": [{"sg": "Il est étudiant.", "pl": "Ils sont étudiants.", "cn": "男单数 → 男复数"}, {"sg": "Elle est étudiante.", "pl": "Elles sont étudiantes.", "cn": "女单数 → 女复数"}, {"sg": "Il est serveur.", "pl": "Ils sont serveurs.", "cn": "职业变复数加 -s"}, {"sg": "Elle est musicienne.", "pl": "Elles sont musiciennes.", "cn": "阴性职业复数加 -s"}, {"sg": "Il est français.", "pl": "Ils sont français.", "cn": "原词以 -s 结尾，复数不变"}, {"sg": "Il est nouveau.", "pl": "Ils sont nouveaux.", "cn": "特殊复数：-eau → -eaux"}, {"sg": "Elle habite à Rennes.", "pl": "Elles habitent à Rennes.", "cn": "听联诵 /z/：/ɛ.la.bit/ vs /ɛl.za.bit/"}, {"sg": "Elle parle anglais.", "pl": "Elles parlent anglais.", "cn": "词尾 -ent 不发音，书写必加"}], "verbsComplete": [{"inf": "être", "cn": "是（国籍/职业/地点/状态 · 考纲必考第1动词）", "type": "不规则动词", "tip": "表达国籍、职业用 être 且不加 un/une（Je suis chinois / Je suis médecin）。否定为 ne suis pas / n’est pas。", "rows": [["je", "je suis", "je ne suis pas", "est-ce que je suis ?"], ["tu", "tu es", "tu n’es pas", "tu es … ? / es-tu ?"], ["il / elle / on", "il est / elle est", "il n’est pas / elle n’est pas", "est-il / est-elle ?"], ["nous", "nous sommes", "nous ne sommes pas", "sommes-nous ?"], ["vous", "vous êtes", "vous n’êtes pas", "êtes-vous ? / vous êtes … ?"], ["ils / elles", "ils sont / elles sont", "ils ne sont pas / elles ne sont pas", "sont-ils / sont-elles ?"]]}, {"inf": "avoir", "cn": "有（年龄/电话/邮箱/物品 · 考纲必考第2动词）", "type": "不规则动词", "tip": "年龄必须用 avoir（J’ai 25 ans）；否定后 un/une/des 变 de/d’（Je n’ai pas de téléphone）。", "rows": [["je / j’", "j’ai", "je n’ai pas", "est-ce que j’ai ?"], ["tu", "tu as", "tu n’as pas", "quel âge as-tu ? / tu as … ?"], ["il / elle / on", "il a / elle a", "il n’a pas / elle n’a pas", "a-t-il / a-t-elle ?"], ["nous", "nous avons", "nous n’avons pas", "avons-nous ?"], ["vous", "vous avez", "vous n’avez pas", "quel âge avez-vous ? / avez-vous ?"], ["ils / elles", "ils ont / elles ont", "ils n’ont pas / elles n’ont pas", "ont-ils / ont-elles ?"]]}, {"inf": "parler", "cn": "说（语言 · 考纲必考第3动词）", "type": "规则 -er 动词", "tip": "词干 parl- + -e, -es, -e, -ons, -ez, -ent。注意 ils parlent 中 -ent 不发音。", "rows": [["je", "je parle", "je ne parle pas", "est-ce que je parle ?"], ["tu", "tu parles", "tu ne parles pas", "quelles langues tu parles ?"], ["il / elle / on", "il parle / elle parle", "il ne parle pas", "parle-t-il ?"], ["nous", "nous parlons", "nous ne parlons pas", "nous parlons ?"], ["vous", "vous parlez", "vous ne parlez pas", "quelles langues parlez-vous ?"], ["ils / elles", "ils parlent / elles parlent", "ils ne parlent pas", "parlent-ils ?"]]}, {"inf": "travailler", "cn": "工作（考纲必考第4动词 · Séance 7 专门考否定）", "type": "规则 -er 动词", "tip": "Séance 7《exercices de révision》专门要求默写 travailler 的全部 6 人称否定形式！", "rows": [["je", "je travaille", "je ne travaille pas", "est-ce que je travaille ?"], ["tu", "tu travailles", "tu ne travailles pas", "tu travailles où ?"], ["il / elle / on", "il travaille / elle travaille", "il ne travaille pas", "où travaille-t-il ?"], ["nous", "nous travaillons", "nous ne travaillons pas", "nous travaillons ?"], ["vous", "vous travaillez", "vous ne travaillez pas", "vous travaillez dans une banque ?"], ["ils / elles", "ils travaillent / elles travaillent", "ils ne travaillent pas", "ils travaillent ?"]]}, {"inf": "habiter", "cn": "居住（考纲必考第5动词 · 哑音 h 省音/联诵）", "type": "规则 -er 动词 (哑音 h)", "tip": "je 在 h 前省音 j’habite；ne 在 h 前省音 je n’habite pas；nous‿habitons / vous‿habitez / ils‿habitent 必读 /z/ 联诵！", "rows": [["je / j’", "j’habite", "je n’habite pas", "est-ce que j’habite à Rennes ?"], ["tu", "tu habites", "tu n’habites pas", "tu habites où ? / où habites-tu ?"], ["il / elle / on", "il habite / elle habite", "il n’habite pas", "où habite-t-il ?"], ["nous", "nous habitons", "nous n’habitons pas", "nous habitons à Paris ?"], ["vous", "vous habitez", "vous n’habitez pas", "vous habitez où ? / où habitez-vous ?"], ["ils / elles", "ils habitent / elles habitent", "ils n’habitent pas", "elles habitent à Rennes ?"]]}, {"inf": "étudier", "cn": "学习（考纲必考第6动词 · 元音开头 + 保留词干 i）", "type": "规则 -ier 动词", "tip": "词干是 étudi-，nous étudions 与 vous étudiez 中两个 i 缺一不可！元音开头省音 j’étudie / je n’étudie pas。", "rows": [["je / j’", "j’étudie", "je n’étudie pas", "est-ce que j’étudie le français ?"], ["tu", "tu étudies", "tu n’étudies pas", "qu’est-ce que tu étudies ?"], ["il / elle / on", "il étudie / elle étudie", "elle n’étudie pas", "elle étudie à Rennes ?"], ["nous", "nous étudions", "nous n’étudions pas", "nous étudions ensemble ?"], ["vous", "vous étudiez", "vous n’étudiez pas", "vous étudiez le français ?"], ["ils / elles", "ils étudient / elles étudient", "elles n’étudient pas", "elles étudient ?"]]}, {"inf": "s’appeler", "cn": "叫作（补充核心代词式动词 · 自我介绍必用）", "type": "特殊 -er 代词式动词", "tip": "注意双 l 与单 l：je m’appelle, tu t’appelles, il s’appelle, ils s’appellent（双 l），而 nous nous appelons, vous vous appelez（单 l）！", "rows": [["je", "je m’appelle", "je ne m’appelle pas", "est-ce que je m’appelle… ?"], ["tu", "tu t’appelles", "tu ne t’appelles pas", "tu t’appelles comment ?"], ["il / elle / on", "il s’appelle / elle s’appelle", "il ne s’appelle pas", "comment s’appelle-t-il ?"], ["nous", "nous nous appelons", "nous ne nous appelons pas", "nous nous appelons… ?"], ["vous", "vous vous appelez", "vous ne vous appelez pas", "comment vous appelez-vous ?"], ["ils / elles", "ils s’appellent / elles s’appellent", "ils ne s’appellent pas", "comment s’appellent-ils ?"]]}], "bigNumbers": [{"n": "101", "w": "cent un"}, {"n": "200", "w": "deux cents"}, {"n": "201", "w": "deux cent un"}, {"n": "1 000", "w": "mille"}, {"n": "10 000", "w": "dix mille"}, {"n": "1 000 000", "w": "un million"}], "agePron": [{"txt": "Il a un an.", "mark": "Il‿a un‿an (/œ̃.nɑ̃/)"}, {"txt": "Il a deux ans.", "mark": "Il‿a deux‿ans (/dø.zɑ̃/)"}, {"txt": "Il a trois ans.", "mark": "Il‿a trois‿ans (/tʁwa.zɑ̃/)"}, {"txt": "Il a quatre ans.", "mark": "Il‿a quatre‿ans (/ka.tʁɑ̃/)"}, {"txt": "Il a cinq ans.", "mark": "Il‿a cinq‿ans (/sɛ̃.kɑ̃/)"}, {"txt": "Il a six ans.", "mark": "Il‿a six‿ans (/si.zɑ̃/)"}, {"txt": "Il a sept ans.", "mark": "Il‿a sept‿ans (/sɛ.tɑ̃/)"}, {"txt": "Il a huit ans.", "mark": "Il‿a huit‿ans (/ɥi.tɑ̃/)"}, {"txt": "Il a neuf ans.", "mark": "⭐ Il‿a neuf‿ans (/nœ.vɑ̃/ · f 变 v！)"}, {"txt": "Il a dix ans.", "mark": "Il‿a dix‿ans (/di.zɑ̃/)"}, {"txt": "Elle a dix-neuf ans.", "mark": "Elle‿a dix-neuf‿ans (/diz.nœ.vɑ̃/)"}], "phones": [{"display": "06 79 72 63 28", "clean": "0679726328", "tts": "zéro six, soixante-dix-neuf, soixante-douze, soixante-trois, vingt-huit"}, {"display": "06 82 15 65 98", "clean": "0682156598", "tts": "zéro six, quatre-vingt-deux, quinze, soixante-cinq, quatre-vingt-dix-huit"}, {"display": "07 72 31 80 14", "clean": "0772318014", "tts": "zéro sept, soixante-douze, trente et un, quatre-vingts, quatorze"}, {"display": "06 91 16 48 73", "clean": "0691164873", "tts": "zéro six, quatre-vingt-onze, seize, quarante-huit, soixante-treize"}, {"display": "01 42 60 70 97", "clean": "0142607097", "tts": "zéro un, quarante-deux, soixante, soixante-dix, quatre-vingt-dix-sept"}, {"display": "02 99 14 53 89", "clean": "0299145389", "tts": "zéro deux, quatre-vingt-dix-neuf, quatorze, cinquante-trois, quatre-vingt-neuf"}], "days": ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"], "months": ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]};
+const TEST = {"oral6Stages": [{"q": "Bonjour ! Entrez, asseyez-vous. Comment allez-vous aujourd’hui ?", "cn": "关卡 1 · 问候与近况（礼貌开场）", "sample": "Bonjour Madame ! Je vais très bien, merci. Et vous ?", "q_fid": "318b86c3ef4e", "s_fid": "5870d8e9d89d"}, {"q": "Comment vous appelez-vous ? Quel est votre nom de famille, et comment ça s’écrit ?", "cn": "关卡 2 · 姓名、名/姓区分与字母拼读", "sample": "Je m’appelle Jinlong. Mon prénom est Jinlong, ça s’écrit J, I, N, L, O, N, G.", "q_fid": "3bbd14ed8b65", "s_fid": "778a56d5dca1"}, {"q": "Présentez-vous : quel âge avez-vous, quelle est votre nationalité, où habitez-vous, qu’est-ce que vous faites dans la vie et quelles langues parlez-vous ?", "cn": "关卡 3 · 完整个人自我介绍（覆盖考纲 6 项核心信息）", "sample": "J’ai vingt-cinq ans et je suis chinois. J’habite à Rennes, à côté de l’université. Je suis doctorant à CentraleSupélec. Je parle chinois et anglais, et j’étudie le français.", "q_fid": "98ed8519f741", "s_fid": "9c01d318cf61"}, {"q": "Quel est votre numéro de téléphone et quelle est votre adresse e-mail ?", "cn": "关卡 4 · 报法国电话（两位一组）与邮箱拼读", "sample": "Mon numéro de téléphone, c’est le 06 82 15 65 98. Mon adresse e-mail, c’est jinlong@univ-rennes2.fr.", "q_fid": "bd3aebc29a5f", "s_fid": "819189a5974b"}, {"q": "Maintenant, posez-moi trois questions avec « vous », puis posez deux questions avec « tu » à votre camarade !", "cn": "关卡 5 · 双向提问（vous 问老师 + tu 问同桌）", "sample": "Madame, quelle est votre nationalité ? Vous habitez où ? Quelles langues vous parlez ? — Et toi, tu t’appelles comment ? Tu as quel âge ?", "q_fid": "f0c9ee07f07e", "s_fid": "d7ac5944a71f"}, {"q": "Pour finir, présentez ces deux personnes : Mei et Liam Fang, 35 et 40 ans, chinois, Pékin, boulangers.", "cn": "关卡 6 · 抽卡介绍他人（含复数变位测试！）", "sample": "Ils s’appellent Mei et Liam Fang. Ils ont trente-cinq et quarante ans. Ils sont chinois. Ils habitent à Pékin et ils sont boulangers.", "q_fid": "a167002f1959", "s_fid": "0d97236ba783"}], "t1_alphabet": [{"prompt": "1. 听重音人名拼写（注意 é = e accent aigu）：", "word": "ÉRIC", "tts": "Il s’appelle Éric. Ça s’écrit : é accent aigu, ère, i, cé.", "voice": "M", "hint": "E accent aigu + R-I-C", "fid": "969256c36e19", "word_fid": "e8ddc4f6c90a"}, {"prompt": "2. 听姓氏拼写（Séance 6 原词，注意 Y）：", "word": "LEROY", "tts": "Madame Leroy. elle, euh, ère, o, i grec.", "voice": "F", "hint": "L-E-R-O-Y", "fid": "510140194f6f", "word_fid": "7afadb89222a"}, {"prompt": "3. 听姓氏拼写（区分 J 与 G）：", "word": "DUJARDIN", "tts": "Monsieur Dujardin. dé, u, ji, a, ère, dé, i, ène.", "voice": "M", "hint": "D-U-J-A-R-D-I-N", "fid": "50f907b5a05a", "word_fid": "1568b492bfc0"}, {"prompt": "4. 听名字拼写（注意 CH 与 PH）：", "word": "CHRISTOPHE", "tts": "cé, ache, ère, i, esse, té, o, pé, ache, euh.", "voice": "F", "hint": "C-H-R-I-S-T-O-P-H-E", "fid": "5d37a67431e1", "word_fid": "7b19921dd5ed"}, {"prompt": "5. 听国籍单词拼写（Séance 6 原词）：", "word": "AUSTRALIEN", "tts": "a, u, esse, té, ère, a, elle, i, euh, ène.", "voice": "M", "hint": "A-U-S-T-R-A-L-I-E-N", "fid": "18c76f9a3185", "word_fid": "8327ca1c91a4"}, {"prompt": "6. 听姓氏拼写（区分 D 与 T）：", "word": "DUPOND", "tts": "Maria Dupond. dé, u, pé, o, ène, dé.", "voice": "F", "hint": "末尾 /de/ = D", "fid": "79e707abca28", "word_fid": "4227ca5706ba"}], "t2_numbers_listen": [{"label": "1. 听年龄（注意 neuf‿ans 浊化）：", "ans": ["19"], "tts": "Il a dix-neuf ans.", "show": "19 (dix-neuf‿ans)", "voice": "M", "fid": "7e13e9a77b40"}, {"label": "2. 听容易与 16 混淆的整十数：", "ans": ["60"], "tts": "Numéro soixante.", "show": "60 (soixante)", "voice": "F", "fid": "ea553d4e90d6"}, {"label": "3. 听 70–79 区间数字：", "ans": ["71"], "tts": "Soixante et onze.", "show": "71 (soixante et onze)", "voice": "M", "fid": "d0796d365188"}, {"label": "4. 听 80–99 区间数字：", "ans": ["94"], "tts": "Quatre-vingt-quatorze.", "show": "94 (quatre-vingt-quatorze)", "voice": "F", "fid": "3839bd2f6ba3"}, {"label": "5. 听 10 位法国电话号码：", "ans": ["0679726328"], "tts": "Mon numéro de téléphone, c’est le zéro six, soixante-dix-neuf, soixante-douze, soixante-trois, vingt-huit.", "show": "06 79 72 63 28", "voice": "F", "fid": "cd9c458e6023"}, {"label": "6. 听电子邮箱拼读：", "ans": ["lea_martin@rennes.fr"], "tts": "Mon adresse e-mail, c’est l, euh, a, tiret bas, m, a, ère, té, i, ène, arobase, rennes, point, effe, ère.", "show": "lea_martin@rennes.fr", "voice": "M", "fid": "c6012a22ea27"}], "t2_numbers_write": [{"num": "14", "ans": ["quatorze"], "note": "区分 40 (quarante)"}, {"num": "21", "ans": ["vingt et un", "vingt-et-un"], "note": "逢 1 加 et"}, {"num": "34", "ans": ["trente-quatre"], "note": "注意连字符"}, {"num": "50", "ans": ["cinquante"], "note": "区分 15 (quinze)"}, {"num": "70", "ans": ["soixante-dix"], "note": "60 + 10"}, {"num": "71", "ans": ["soixante et onze", "soixante-et-onze"], "note": "71 保留 et！"}, {"num": "80", "ans": ["quatre-vingts"], "note": "单独 80 必加 -s"}, {"num": "81", "ans": ["quatre-vingt-un"], "note": "81–99 去 s 且不加 et"}, {"num": "91", "ans": ["quatre-vingt-onze"], "note": "无 s，不加 et"}, {"num": "99", "ans": ["quatre-vingt-dix-neuf"], "note": "4 × 20 + 19"}], "t3_conjugation": [{"q": "1. [être] Vous ______ français ou chinois ?", "ans": ["êtes", "etes"], "full": "Vous êtes français ou chinois ?", "note": "vous‿êtes"}, {"q": "2. [être 否定] Paul ______ au bureau aujourd’hui.", "ans": ["n'est pas"], "full": "Paul n’est pas au bureau aujourd’hui.", "note": "il n’est pas"}, {"q": "3. [avoir] Quel âge ______-tu ?", "ans": ["as"], "full": "Quel âge as-tu ?", "note": "tu as"}, {"q": "4. [avoir 否定] Elle ______ de téléphone portable.", "ans": ["n'a pas"], "full": "Elle n’a pas de téléphone portable.", "note": "n’a pas de…"}, {"q": "5. [avoir 复数] Mei et Liam ______ trente-cinq et quarante ans.", "ans": ["ont"], "full": "Mei et Liam ont trente-cinq et quarante ans.", "note": "复数 ils ont（年龄不用 sont！）"}, {"q": "6. [parler] Quelles langues ______-vous ?", "ans": ["parlez"], "full": "Quelles langues parlez-vous ?", "note": "vous → -ez"}, {"q": "7. [parler 否定] Ils ______ japonais.", "ans": ["ne parlent pas"], "full": "Ils ne parlent pas japonais.", "note": "-ent 绝不能漏"}, {"q": "8. [travailler] Nous ______ dans un hôpital.", "ans": ["travaillons"], "full": "Nous travaillons dans un hôpital.", "note": "nous → -ons"}, {"q": "9. [travailler 否定] Vous ______ le dimanche.", "ans": ["ne travaillez pas"], "full": "Vous ne travaillez pas le dimanche.", "note": "Séance 7 否定原题"}, {"q": "10. [habiter] Tu ______ à Lyon ?", "ans": ["habites"], "full": "Tu habites à Lyon ?", "note": "tu → -es"}, {"q": "11. [habiter 否定] Elles ______ à Paris.", "ans": ["n'habitent pas"], "full": "Elles n’habitent pas à Paris.", "note": "哑音 h 前省音 n’"}, {"q": "12. [étudier] Nous ______ le français à Rennes.", "ans": ["étudions", "etudions"], "full": "Nous étudions le français à Rennes.", "note": "词干 étudi- 保留 i + ons"}], "t4_gender_plural": [{"dir": "国籍 阳→阴", "given": "grec", "ans": ["grecque"], "full": "Il est grec. Elle est grecque.", "note": "特殊：-c → -cque"}, {"dir": "国籍 阳→阴", "given": "turc", "ans": ["turque"], "full": "Il est turc. Elle est turque.", "note": "特殊：-c → -que"}, {"dir": "国籍 阳→阴", "given": "italien", "ans": ["italienne"], "full": "Il est italien. Elle est italienne.", "note": "-ien → -ienne"}, {"dir": "国籍 阴→阳", "given": "portugaise", "ans": ["portugais"], "full": "Il est portugais. Elle est portugaise.", "note": "-ais ↔ -aise"}, {"dir": "职业 阳→阴", "given": "cuisinier", "ans": ["cuisinière", "cuisiniere"], "full": "Il est cuisinier. Elle est cuisinière.", "note": "-ier → -ière (带 è)"}, {"dir": "职业 阳→阴", "given": "boulanger", "ans": ["boulangère", "boulangere"], "full": "Il est boulanger. Elle est boulangère.", "note": "-er → -ère"}, {"dir": "职业 阴→阳", "given": "serveuse", "ans": ["serveur"], "full": "Il est serveur. Elle est serveuse.", "note": "-eur ↔ -euse"}, {"dir": "职业 阳→阴", "given": "acteur", "ans": ["actrice"], "full": "Il est acteur. Elle est actrice.", "note": "-teur → -trice"}, {"dir": "职业 阳→阴", "given": "médecin", "ans": ["médecin", "medecin"], "full": "Il est médecin. Elle est médecin.", "note": "固定同形词"}, {"dir": "整句变复数", "given": "Elle est étudiante.", "ans": ["elles sont étudiantes", "elles sont etudiantes"], "full": "Elles sont étudiantes.", "note": "主语+动词+表语三处变复数"}], "t5_questions_9themes": [{"cue": "1. [nom/prénom] 回答：Je m’appelle Clara Rossi. （请用 vous 提问）", "ans": ["comment vous appelez-vous", "comment vous appelez vous", "vous vous appelez comment", "comment est-ce que vous vous appelez"], "model": "Comment vous appelez-vous ?", "fid": "d93174bdc37a"}, {"cue": "2. [adresse] 回答：J’habite à Rennes. （请用 tu 提问）", "ans": ["tu habites où", "tu habites ou", "où habites-tu", "ou habites-tu", "où tu habites"], "model": "Tu habites où ?", "fid": "48506baf7fdf"}, {"cue": "3. [téléphone] 回答：Mon numéro est le 06 82 15 65 98. （请用 vous 提问）", "ans": ["quel est votre numéro de téléphone", "quel est votre numero de telephone"], "model": "Quel est votre numéro de téléphone ?", "fid": "003b7aae837d"}, {"cue": "4. [e-mail] 回答：Mon adresse e-mail est clara@rennes.fr. （请用 tu 提问）", "ans": ["quelle est ton adresse e-mail", "quelle est ton adresse email", "quelle est ton adresse mail"], "model": "Quelle est ton adresse e-mail ?", "fid": "8cea2c59be70"}, {"cue": "5. [langues] 回答：Je parle français et chinois. （请用 vous 提问）", "ans": ["quelles langues vous parlez", "quelles langues parlez-vous", "vous parlez quelles langues", "quelles langues est-ce que vous parlez"], "model": "Quelles langues vous parlez ?", "fid": "7f5c62ce2cec"}, {"cue": "6. [profession] 回答：Je suis architecte. （请用 vous 提问）", "ans": ["qu'est-ce que vous faites dans la vie", "quelle est votre profession", "vous faites quoi dans la vie"], "model": "Qu’est-ce que vous faites dans la vie ?", "fid": "471732651701"}, {"cue": "7. [nationalité] 回答：Je suis canadienne. （请用 tu 提问）", "ans": ["quelle est ta nationalité", "quelle est ta nationalite"], "model": "Quelle est ta nationalité ?", "fid": "d109622b4821"}, {"cue": "8. [âge] 回答：J’ai vingt-cinq ans. （请用 vous 提问）", "ans": ["quel âge avez-vous", "quel age avez-vous", "vous avez quel âge", "vous avez quel age"], "model": "Quel âge avez-vous ?", "fid": "d182132924a8"}, {"cue": "9. [comment ça va] 回答：Très bien, merci ! （请用 vous 提问）", "ans": ["comment allez-vous", "vous allez bien"], "model": "Comment allez-vous ?", "fid": "29a27ce40bf4"}], "t6_writing_present": {"prompt": "综合写作：用 6–7 句法语介绍下面卡片人物（涵盖姓名、年龄、城市、国籍、职业、语言，注意全部变阴性！）：", "bullets": ["Nom : LEBAS · Prénom : Camille", "Âge : 28 ans", "Ville : Bordeaux (France)", "Nationalité : française", "Profession : ingénieure / professeure", "Langues : français, anglais, espagnol"], "model": "Elle s’appelle Camille Lebas. Son prénom est Camille et son nom est Lebas. Elle a vingt-huit ans. Elle habite à Bordeaux, en France. Elle est française et elle est ingénieure. Elle parle français, anglais et espagnol.", "checks": [{"label": "姓名 (Elle s’appelle Camille…)", "regex": "elle\\s+s['’]appelle\\s+camille"}, {"label": "年龄用 avoir (Elle a 28 / vingt-huit ans)", "regex": "elle\\s+a\\s+(28|vingt[-\\s]huit)\\s+ans"}, {"label": "居住城市 (habite à Bordeaux)", "regex": "habite\\s+[àa]\\s+bordeaux"}, {"label": "阴性国籍 française", "regex": "est\\s+fran[çc]aise"}, {"label": "职业不加冠词 (ingénieure / professeure)", "regex": "est\\s+(ing[ée]nieure|professeure)"}, {"label": "语言小写 (parle français…)", "regex": "parle\\s+fran[çc]ais"}], "fid": "e0727907081c"}};
+const ALPHABET = [["A", "/a/", "a", false], ["B", "/be/", "bé", false], ["C", "/se/", "cé", false], ["D", "/de/", "dé", false], ["E", "/ə/", "euh", true], ["F", "/ɛf/", "effe", false], ["G", "/ʒe/", "gé", true], ["H", "/aʃ/", "ache", true], ["I", "/i/", "i", false], ["J", "/ʒi/", "ji", true], ["K", "/ka/", "ka", false], ["L", "/ɛl/", "elle", false], ["M", "/ɛm/", "ème", false], ["N", "/ɛn/", "ène", false], ["O", "/o/", "o", false], ["P", "/pe/", "pé", false], ["Q", "/ky/", "ku", true], ["R", "/ɛʁ/", "ère", true], ["S", "/ɛs/", "esse", false], ["T", "/te/", "té", false], ["U", "/y/", "u", true], ["V", "/ve/", "vé", false], ["W", "/dubləve/", "double vé", true], ["X", "/iks/", "ixe", false], ["Y", "/iɡʁɛk/", "i grec", true], ["Z", "/zɛd/", "zède", false]];
+const MANIFEST = {"a": "86f7e437faa5", "bé": "be67c57fe5b7", "cé": "d1bc940f3076", "dé": "984c87d78cfe", "euh": "c74fe1ae42e2", "effe": "7dce5e045403", "gé": "e2682d0b9a2c", "ache": "f4d86d360191", "i": "042dc4512fa3", "ji": "5bc56a2873ad", "ka": "d312cc75dc28", "elle": "910a90401e7b", "ème": "0a051e5c0063", "ène": "7107404d4e72", "o": "7a81af3e591a", "pé": "69a11c46a75d", "ku": "78fa1053807e", "ère": "069ce3ef7d50", "esse": "d77661cd826f", "té": "77bb3d0baf63", "u": "51e69892ab49", "vé": "cabe1a1cd516", "double vé": "ec41280a42f7", "ixe": "d8973bad7470", "i grec": "6370b6746444", "zède": "cc62e8d93eb6", "é accent aigu": "r_689a8e139487", "é accent aigu, ère, i, cé": "r_2662ee3cdfe7", "e accent grave": "r_86274a0faa7a", "e accent grave, a accent grave": "r_37b279465770", "e accent circonflexe": "r_6e158bf85830", "i tréma": "r_f64ef07a4a1a", "i tréma, e tréma": "r_29921c33d5e3", "cé cédille": "r_77f449b4d09f", "effe, ère, a, ène, cé cédille, a, i, esse": "r_0a422b4329f4", "dé apostrophe": "r_1bc85576d107", "deux elle": "r_513905097ba2", "ji, u, i, deux elle, euh, té": "r_128a627be0b4", "Ça s’écrit comment ?": "r_300bbf094356", "Comment ça s’écrit ?": "d93ccfa26bb0", "Vous pouvez épeler votre nom, s’il vous plaît ?": "r_7c1e2f61f95f", "Mon prénom s’écrit : ji, i, ène, elle, o, ène, gé": "r_0da70a2b009e", "bé, o, ère, dé, euh, a, u, ixe": "4b81589984f5", "Bordeaux": "360e67400111", "bé, o, ène, esse, o, i, ère": "3ba0054ff242", "Bonsoir": "29192c62eeb9", "ème, a, i, esse, o, ène": "67650f4d15bb", "Maison": "a21317bcaedc", "ji, u, i, elle, elle, euh, té": "5a79ec7e8578", "Juillet": "e8e0920c8d84", "ji, u, i, ène": "85a90a72b4fb", "Juin": "8b1e84b62a92", "bé, a, ène, ku, u, euh": "b8d2d5d63048", "Banque": "2a7302cd5826", "o, ère, a, ène, gé, euh": "716263510d7e", "Orange": "09fb6aaba794", "ji, a, u, ène, euh": "99e4ef93a37b", "Jaune": "c5638e23c883", "pé, i, esse, cé, i, ène, euh": "55c2c97643ae", "Piscine": "42f9f15e9931", "cé, u, i, esse, i, ène, i, euh, ère": "4eea486100d1", "Cuisinier": "1a79cc30aa1e", "bé, o, u, té, i, ku, u, euh": "145815b80638", "Boutique": "05236d3a8369", "ème, u, esse, i, cé, i, euh, ène": "de92d4518764", "Musicien": "005e24d35b1f", "gé, a, ère, a, gé, euh": "ff3fad503322", "Garage": "f614ac324abb", "pé, ère, o, effe, euh, esse, esse, euh, u, ère": "4559cc69e747", "Professeur": "fd5e2b5aea95", "o, cé, té, o, bé, ère, euh": "9ef0d54beeff", "Octobre": "0ed28485b723", "ache, a, bé, i, té, euh, ère": "08a071f5154c", "Habiter": "2e79b06e2ad8", "bé, euh, elle, gé, i, ku, u, euh": "f55b05d65a7f", "Belgique": "db1c7ecc46bf", "a, u, esse, té, ère, a, elle, i, euh, ène": "r_1c2fe20b1761", "Australien": "r_30a4303223ab", "ji, o, u, ère, ène, a, elle, i, esse, té, euh": "cc6d25d8cf84", "Journaliste": "4784e47f3520", "cé, ache, ère, i, esse, té, o, pé, ache, euh": "ed6a0e8d4846", "Christophe": "eceb9644dac6", "ème, i, cé, ache, euh, elle, elle, euh": "4bdfa99fcb2a", "Michelle": "ee27929623e2", "elle, euh, ère, o, i grec": "e6f52be556ba", "Leroy": "59636882cd23", "dé, u, ji, a, ère, dé, i, ène": "a4e5a50ddcac", "Dujardin": "82bc0844b962", "a, ère, té, ache, u, ère": "780c73dd5259", "Arthur": "8bae3f7d0a46", "ère, i, cé, ache, a, ère, dé": "r_b8757b30c52c", "Richard": "r_524eab00f9de", "ème, o, ère, euh, a, u": "r_2a9d17e5eb40", "Moreau": "r_3600119fad73", "a, u, dé, ère, euh, i grec": "r_f7d9ff16001c", "Audrey": "r_eea153dadb34", "cé, a, ème, i, elle, elle, euh": "6fa1b94aca79", "Camille": "1b1821e0b9af", "esse, a, ère, a, ache": "r_560ed42dbd96", "Sarah": "r_882722259585", "bé, i, euh, ène, vé, euh, ène, u, euh": "2e1c13672e14", "Bienvenue": "2da427c2c6f8", "ji, u, elle, i, euh, ène": "602e55bfecdb", "Julien": "972415f661e7", "ji, euh, a, ène, ène, euh": "r_5a88af6ea2cf", "Jeanne": "r_ee60caf6788d", "dé, i, o, u, effe": "r_9bba6d59589b", "Diouf": "r_6d8cadeeafdb", "elle, euh, bé, a, esse": "r_f9ba6a61a184", "Lebas": "r_5588e24eb389", "dé, u, pé, o, ène, dé": "r_f3490e9d1802", "Dupond": "r_92a788cad556", "Éric": "r_813376986da6", "Bonjour Madame ! / Bonjour Monsieur !": "r_480ad65be63c", "Bonsoir ! / Salut !": "r_70b6f0226244", "Enchanté ! (男) / Enchantée ! (女)": "r_33506b0d557d", "Ravi de faire votre connaissance. / Ravie de vous connaître.": "r_3ab1af09edc5", "Je vous présente Sophie. / Voici Julien.": "r_d061725534e9", "On se tutoie ? — Oui, avec plaisir !": "r_d79112a14656", "Au revoir ! À bientôt ! Bonne journée ! Bonne soirée !": "r_efe3aa082635", "Moi, je m’appelle Jinlong. Moi aussi !": "r_06af4a5dd704", "Et toi, tu habites où ? Avec toi.": "r_2394eac6f8a9", "Lui, il est italien. Il s’appelle Nicolas.": "r_46b39535e9cc", "Elle, elle est espagnole. Avec elle.": "r_47dcea9ad015", "Très bien, merci ! Et vous ?": "ad2b2312eab9", "Bonjour ! Je m’appelle Jinlong. Mon prénom est Jinlong.": "r_cade4a193f25", "J’ai vingt-cinq ans.": "4bd5756083d0", "Je suis chinois.": "6a1824aa3398", "J’habite à Rennes, en France, à côté de l’université.": "r_621eb8358c6a", "Je suis doctorant à CentraleSupélec.": "1a623cd52ed2", "Je parle chinois et anglais, et j’étudie le français.": "r_43c4e1e5e994", "Mon numéro de téléphone, c’est le zéro six, quatre-vingt-deux, quinze, soixante-cinq, quatre-vingt-dix-huit. Mon adresse e-mail, c’est jinlong, arobase, univ, tiret, rennes deux, point f r.": "r_191feb9d05dd", "Le week-end, j’aime la photographie et la randonnée, mais je n’aime pas la télévision.": "r_82eda6823d29", "Bonjour ! Je m’appelle Jinlong. J’ai vingt-cinq ans. Je suis chinois. J’habite à Rennes, en France, à côté de l’université. Je suis doctorant à CentraleSupélec. Je parle chinois et anglais, et j’étudie le français. Le week-end, j’aime la photographie et la randonnée.": "r_acf52a4d7dbb", "J’habite à Paris. Je travaille dans une entreprise française. Je parle anglais et français au bureau. J’étudie le français avec un professeur. À midi, je mange un sandwich. Le soir, je regarde la télévision. Le samedi, je joue au tennis.": "r_1ca889aeed47", "Il s’appelle Nicolas. Il habite à Rome. Il est italien. Il est cuisinier. Il parle italien et anglais. Il travaille dans un restaurant.": "5389e6035dab", "Elle s’appelle Anne Petit. Elle a vingt-neuf ans. Elle habite à Lyon et elle parle français et espagnol. Elle est espagnole. Elle est pianiste. Elle adore l’opéra et le sport, mais elle n’aime pas la natation.": "bb201380b2bc", "Il s’appelle Alexandros Constantinou. Il a vingt-cinq ans. Il est grec. Il habite à Athènes. Il est étudiant.": "r_d92596f52ab7", "Elle s’appelle Erika Kovacs. Elle a trente ans. Elle est hongroise. Elle habite à Budapest. Elle est coiffeuse.": "r_7fc1122937de", "Ils s’appellent Mei et Liam Fang. Ils ont trente-cinq et quarante ans. Ils sont chinois. Ils habitent à Pékin. Ils sont boulangers.": "r_007e3bd0feb4", "Elle s’appelle Fatima El Ouamad. Son prénom est Fatima. Son nom est El Ouamad.": "r_fb357305e1dc", "Comment vous appelez-vous ?": "d5d1d01d1984", "Vous vous appelez comment ?": "9fd504e0b8ed", "Quel est votre nom / prénom ?": "r_4f2ea94d0660", "Tu t’appelles comment ?": "af4b9f1af8ff", "Comment tu t’appelles ?": "r_b7fd7748b554", "Comment t’appelles-tu ?": "r_ff15cb2a0066", "Je m’appelle Jinlong.": "674b24a253ab", "Moi, c’est Jinlong.": "r_852de661bc4b", "Mon prénom est Jinlong, mon nom est ___.": "r_5ddde064d17e", "Vous habitez où ?": "e1b0fae00af8", "Où habitez-vous ?": "acfcc9caf893", "Quelle est votre adresse ?": "r_7ab6b520ab29", "Tu habites où ?": "de8d24e94df5", "Où habites-tu ?": "c6db603b147c", "Quelle est ton adresse ?": "r_1b40f0c42b5b", "J’habite à Rennes, en France.": "r_cd977f28c59d", "J’habite au 6 rue Saint-Michel, à Rennes.": "r_ef21cd673fcc", "J’habite à côté de l’université.": "r_5dae32408b08", "Quel est votre numéro de téléphone ?": "9099bb9139dc", "Vous avez un numéro de portable ?": "r_7d4044e2775c", "Quel est ton numéro de téléphone ?": "85860357e021", "Tu as un numéro de portable ?": "r_4f854fa47e54", "Mon numéro de téléphone, c’est le zéro six, quatre-vingt-deux, quinze, soixante-cinq, quatre-vingt-dix-huit.": "11d23f5883c4", "Oui, c’est le zéro six, soixante-dix-neuf, soixante-douze, soixante-trois, vingt-huit.": "r_bb15a42d1d4f", "Quelle est votre adresse e-mail ?": "e13b4485b325", "Vous avez une adresse électronique ?": "r_7e1abcfc84eb", "Quelle est ton adresse e-mail ?": "e5f6c49b45ba", "Tu as une adresse e-mail ?": "r_f97b49b8963e", "Mon adresse e-mail, c’est jinlong, arobase, univ, tiret, rennes deux, point f r.": "2d3d478e0465", "Quelles langues vous parlez ?": "f36e49a030f6", "Quelles langues parlez-vous ?": "r_90800aeffc73", "Vous parlez quelles langues ?": "r_3bb08175b9bc", "Quelles langues tu parles ?": "r_21cf3588597c", "Tu parles quelles langues ?": "bd23e88962f6", "Quelles langues est-ce que tu parles ?": "r_702d41de664a", "Je parle chinois et anglais.": "430984649180", "Je parle français et un peu espagnol.": "r_e80ba31eadb2", "Qu’est-ce que vous faites dans la vie ?": "488c5fe352c7", "Quelle est votre profession ?": "2efa84e56929", "Qu’est-ce que tu fais dans la vie ?": "r_5891c077a540", "Tu fais quoi dans la vie ?": "184f773d09e1", "Quelle est ta profession ?": "309861f719bd", "Je suis doctorant.": "47d96c74acdc", "Je suis étudiante.": "9440376f2c26", "Je suis médecin.": "r_cd14423c5290", "Quelle est votre nationalité ?": "f494d72f43c2", "Vous êtes de quelle nationalité ?": "r_1787f737d03d", "Quelle est ta nationalité ?": "ecfaaa9a6306", "Tu es français / française ?": "r_ac098e979802", "Je suis chinoise.": "r_5c0ab5bd350e", "Je suis canadienne.": "r_bcd120557d9e", "Quel âge avez-vous ?": "8ac181f04c7b", "Vous avez quel âge ?": "e9cc35d0388f", "Quel âge as-tu ?": "r_52ed4b50df8a", "Tu as quel âge ?": "ff447afc1832", "Il a vingt-neuf ans.": "r_8f002e0d3919", "Elle a dix-neuf ans.": "9a25b617359c", "Comment allez-vous ?": "73bb025311c6", "Vous allez bien ?": "1283a122a15a", "Comment ça va ?": "r_504111795c7e", "Ça va ?": "370830d50496", "Comment vas-tu ?": "r_aa5ce294f7f1", "Ça va bien, et toi ?": "r_add02f2f5313", "Pas mal.": "r_e3fde0920f6b", "Pas très bien, bof…": "r_7f9046248b1b", "Quelles activités est-ce que vous aimez ?": "985e2d2b7025", "Quelles activités est-ce que tu aimes ?": "f08912d2d996", "J’aime le cinéma et le théâtre.": "r_ae6023f15b2e", "J’adore le sport, mais je n’aime pas la natation.": "r_68be74bd26c7", "Il est chinois. Elle est chinoise.": "r_9b80e2196339", "la Chine (en Chine). le chinois.": "r_28b23bbc8b5a", "Il est français. Elle est française.": "r_6985ad58feb2", "la France (en France). le français.": "r_381366149428", "Il est anglais. Elle est anglaise.": "r_38ef83ddde65", "l’Angleterre (en Angleterre). l’anglais.": "r_ad66b467e8bf", "Il est japonais. Elle est japonaise.": "r_bf44e4981875", "le Japon (au Japon). le japonais.": "r_abc828e2c58a", "Il est portugais. Elle est portugaise.": "r_9fb72d957cf2", "le Portugal (au Portugal). le portugais.": "r_e47b78ce464e", "Il est polonais. Elle est polonaise.": "r_b14122f0cdd9", "la Pologne (en Pologne). le polonais.": "r_8006735836c6", "Il est hongrois. Elle est hongroise.": "r_6030c40a8213", "la Hongrie (en Hongrie). le hongrois.": "r_7b288c913421", "Il est sénégalais. Elle est sénégalaise.": "r_722de900c185", "le Sénégal (au Sénégal). le français / wolof.": "r_90a638055eb1", "Il est allemand. Elle est allemande.": "r_6c82ecf1b3ca", "l’Allemagne (en Allemagne). l’allemand.": "r_ae6936336a81", "Il est espagnol. Elle est espagnole.": "r_0c214faa211e", "l’Espagne (en Espagne). l’espagnol.": "r_4070d23b94fa", "Il est américain. Elle est américaine.": "r_a4d4880ade16", "les États-Unis (aux États-Unis). l’anglais.": "r_151891f819ab", "Il est marocain. Elle est marocaine.": "r_65f53104e9e0", "le Maroc (au Maroc). l’arabe / le français.": "r_d4c7944d2074", "Il est mexicain. Elle est mexicaine.": "r_a75ebd8d506b", "le Mexique (au Mexique). l’espagnol.": "r_c4103f577a42", "Il est canadien. Elle est canadienne.": "r_a43053199cfe", "le Canada (au Canada). l’anglais / le français.": "r_586caecdda92", "Il est italien. Elle est italienne.": "r_26e082f71af6", "l’Italie (en Italie). l’italien.": "r_988c56ddfe7e", "Il est vietnamien. Elle est vietnamienne.": "r_16c68f4a1641", "le Vietnam (au Vietnam). le vietnamien.": "r_97cb38d1afbf", "Il est indien. Elle est indienne.": "r_ff207a041884", "l’Inde (en Inde). l’hindi / l’anglais.": "r_4eaf2fa401ad", "Il est australien. Elle est australienne.": "r_57453a2dff3c", "l’Australie (en Australie). l’anglais.": "r_48d45983c673", "Il est brésilien. Elle est brésilienne.": "r_b0432349c530", "le Brésil (au Brésil). le portugais.": "r_808482df8ac0", "Il est coréen. Elle est coréenne.": "r_1ef621a4fe73", "la Corée (en Corée). le coréen.": "r_75bdf75e3bf4", "Il est grec. Elle est grecque.": "r_8908b23514da", "la Grèce (en Grèce). le grec.": "r_5e7a2e6f8722", "Il est turc. Elle est turque.": "r_19c21a440572", "la Turquie (en Turquie). le turc.": "r_f5ed2f0aa9d0", "Il est belge. Elle est belge.": "r_957614ed3a7b", "la Belgique (en Belgique). le français / néerlandais.": "r_1279e724eb21", "Il est russe. Elle est russe.": "r_8bbb9f2c339f", "la Russie (en Russie). le russe.": "r_efb06aec40f1", "Il est suisse. Elle est suisse.": "r_e7716cff6162", "la Suisse (en Suisse). le français / allemand.": "r_460a8e82bd35", "Il est croate. Elle est croate.": "r_b9d2eb597e16", "la Croatie (en Croatie). le croate.": "r_56a9d1c3b3b1", "Il est étudiant. Elle est étudiante.": "r_3d390448cd0b", "Il est doctorant. Elle est doctorante.": "r_3349a3395ca3", "Il est lycéen. Elle est lycéenne.": "r_c33542b0b2e4", "Il est avocat. Elle est avocate.": "r_dcbb02e60d98", "Il est écrivain. Elle est écrivaine.": "r_1492689ff053", "Il est retraité. Elle est retraitée.": "r_d64aea44f4a8", "Il est employé. Elle est employée.": "r_d7c6d64e9afe", "Il est musicien. Elle est musicienne.": "r_e64586f7c5c2", "Il est informaticien. Elle est informaticienne.": "r_2c3beb46b41f", "Il est cuisinier. Elle est cuisinière.": "r_815920678197", "Il est policier. Elle est policière.": "r_a9e04943fd9e", "Il est infirmier. Elle est infirmière.": "r_8725725518b7", "Il est boulanger. Elle est boulangère.": "r_9a210e71afb8", "Il est serveur. Elle est serveuse.": "r_b545b6dcada7", "Il est coiffeur. Elle est coiffeuse.": "r_5cfcc5b365ba", "Il est vendeur. Elle est vendeuse.": "r_c8b69ab62082", "Il est chanteur. Elle est chanteuse.": "r_be571744694c", "Il est acteur. Elle est actrice.": "r_c6809f421d6a", "Il est professeur. Elle est professeure.": "r_b22fac4e7454", "Il est ingénieur. Elle est ingénieure.": "r_03f0e624da03", "Il est journaliste. Elle est journaliste.": "r_0d18514f46cf", "Il est peintre. Elle est peintre.": "r_891ff2b1b6dd", "Il est pilote. Elle est pilote.": "r_689c2e61786a", "Il est architecte. Elle est architecte.": "r_b990c6ffaabf", "Il est pianiste. Elle est pianiste.": "r_aa5ffa4daf74", "Il est dentiste. Elle est dentiste.": "r_fc3d947d0820", "Il est artiste. Elle est artiste.": "r_5e385e265287", "Il est médecin. Elle est médecin.": "r_4b8c730f25a7", "Il est mannequin. Elle est mannequin.": "r_10c3c04ce986", "Il travaille dans une banque.": "r_8bce05611f61", "Il travaille dans un restaurant.": "33b8860fa76f", "Elle travaille dans un café.": "r_ea381fd17bc9", "Elle travaille dans un magasin / dans une boutique.": "r_1b128b69292c", "Il travaille dans un hôpital.": "r_35ef1c9f4551", "Elle travaille dans une école.": "r_565b34f11ed3", "Je travaille dans une entreprise française.": "r_2771ed4ea1d4", "Elle travaille chez Orange / à la Poste.": "r_ec3817c79013", "Il est étudiant.": "c28dc2426cb2", "Ils sont étudiants.": "82b20190bed6", "Elle est étudiante.": "5968677867db", "Elles sont étudiantes.": "r_1321c60853a0", "Il est serveur.": "f996c947f2d6", "Ils sont serveurs.": "r_dfe060e0b570", "Elle est musicienne.": "17e8a7dd083b", "Elles sont musiciennes.": "8f292a227eec", "Il est français.": "f1f9124bab8e", "Ils sont français.": "r_e7e9c817b95c", "Il est nouveau.": "r_642c04240cf7", "Ils sont nouveaux.": "r_ac6338cd7666", "Elle habite à Rennes.": "a8e9e8e25acf", "Elles habitent à Rennes.": "287683924394", "Elle parle anglais.": "c25ad42b8cad", "Elles parlent anglais.": "739b36e35204", "je suis": "c4634cfc8bd1", "je ne suis pas": "r_8a8849099c9a", "est-ce que je suis ?": "r_3c2ee73db0d8", "tu es": "e502ea03c252", "tu n’es pas": "r_a269b2209bd8", "tu es … ? / es-tu ?": "r_56497bc55bcf", "il est / elle est": "r_117249211952", "il n’est pas / elle n’est pas": "r_2b2f241e31a2", "est-il / est-elle ?": "r_7ab67164a350", "nous sommes": "b819cea4ae0c", "nous ne sommes pas": "r_869a279ccb21", "sommes-nous ?": "r_902b0b99ea6f", "vous êtes": "351f685e2c0c", "vous n’êtes pas": "r_2d95fd9a21bf", "êtes-vous ? / vous êtes … ?": "r_8c01e68726b0", "ils sont / elles sont": "r_60ca2a22264c", "ils ne sont pas / elles ne sont pas": "r_06ace148f628", "sont-ils / sont-elles ?": "r_5b08980b82c5", "j’ai": "c4bc641e979c", "je n’ai pas": "r_8d3aea56acbf", "est-ce que j’ai ?": "r_cb4ad95d80ef", "tu as": "eff5c69d1893", "tu n’as pas": "r_78c092356cf9", "quel âge as-tu ? / tu as … ?": "r_7f36dae91ed3", "il a / elle a": "r_04468089af60", "il n’a pas / elle n’a pas": "r_ec48776fe915", "a-t-il / a-t-elle ?": "r_074f447d12ca", "nous avons": "a83aff48e936", "nous n’avons pas": "r_11a7f5f9e4a2", "avons-nous ?": "r_48049bd3bbed", "vous avez": "4a10deb99ab4", "vous n’avez pas": "r_ef8b318105a8", "quel âge avez-vous ? / avez-vous ?": "r_f08d3da3626c", "ils ont / elles ont": "r_a6b8433515b4", "ils n’ont pas / elles n’ont pas": "r_5f9b37e31c01", "ont-ils / ont-elles ?": "r_2c7bc7a1a322", "je parle": "ff93aca514a0", "je ne parle pas": "r_1992866ab851", "est-ce que je parle ?": "r_e8599f3fc241", "tu parles": "ecf9dae296a3", "tu ne parles pas": "r_75a6385a3004", "quelles langues tu parles ?": "r_3ff5fafe9853", "il parle / elle parle": "r_875f2774709c", "il ne parle pas": "r_2a179bbbf577", "parle-t-il ?": "r_f4b22adbea4e", "nous parlons": "f8ac3ff83f0a", "nous ne parlons pas": "r_bb00039b0ee2", "nous parlons ?": "r_c8746e1dd150", "vous parlez": "fbb24b79e6a2", "vous ne parlez pas": "r_39fa99633f4f", "quelles langues parlez-vous ?": "r_cc3179256392", "ils parlent / elles parlent": "r_7ecfb2fa133e", "ils ne parlent pas": "r_55f875d9fc24", "parlent-ils ?": "r_eb69d2d95307", "je travaille": "5080069e9d0f", "je ne travaille pas": "46b8ae571507", "est-ce que je travaille ?": "r_0ede6b615608", "tu travailles": "73b196236499", "tu ne travailles pas": "9dc457a3fd59", "tu travailles où ?": "r_9eea8d548969", "il travaille / elle travaille": "r_1875b7ef037a", "il ne travaille pas": "deef43076d40", "où travaille-t-il ?": "r_16e2388a4096", "nous travaillons": "1fc517754091", "nous ne travaillons pas": "3cba6183c346", "nous travaillons ?": "r_61e29cbdf501", "vous travaillez": "5b8d1084ff63", "vous ne travaillez pas": "c31ad8abdb9f", "vous travaillez dans une banque ?": "r_b27e9a28e389", "ils travaillent / elles travaillent": "r_77b02d75df4a", "ils ne travaillent pas": "eb70a162cf39", "ils travaillent ?": "r_6193068429c4", "j’habite": "ec0ab3c21770", "je n’habite pas": "r_3c97d4686ac0", "est-ce que j’habite à Rennes ?": "r_82220272eed4", "tu habites": "cf73cb2b7559", "tu n’habites pas": "r_7399f14d7ad7", "tu habites où ? / où habites-tu ?": "r_ad2fdb235aa8", "il habite / elle habite": "r_acd91c4aad73", "il n’habite pas": "r_0fc74a0851d1", "où habite-t-il ?": "r_68430d41d21e", "nous habitons": "f4aaf79fd663", "nous n’habitons pas": "r_3ba2631aefed", "nous habitons à Paris ?": "r_f447dade9ce7", "vous habitez": "84d20fc59e29", "vous n’habitez pas": "r_d604d0fede20", "vous habitez où ? / où habitez-vous ?": "r_27b2ee7ccab2", "ils habitent / elles habitent": "r_117d2907e573", "ils n’habitent pas": "r_c3c2595429ca", "elles habitent à Rennes ?": "r_f6feb05000fd", "j’étudie": "a79e2943c5bb", "je n’étudie pas": "r_e65dbba097c9", "est-ce que j’étudie le français ?": "r_e07f12b3a129", "tu étudies": "36f31a976b49", "tu n’étudies pas": "r_cdf4e71251fb", "qu’est-ce que tu étudies ?": "r_de08a219fc0f", "il étudie / elle étudie": "r_c8abace56429", "elle n’étudie pas": "r_03826512c6f4", "elle étudie à Rennes ?": "r_8727c573c6fa", "nous étudions": "fa3bf683846d", "nous n’étudions pas": "r_02bd963caefd", "nous étudions ensemble ?": "r_975e1e303f9e", "vous étudiez": "cc85e0cb891b", "vous n’étudiez pas": "r_a63f30fcbf5c", "vous étudiez le français ?": "r_ef243b6da243", "ils étudient / elles étudient": "r_8a3876c1affb", "elles n’étudient pas": "r_9fb02be63ba4", "elles étudient ?": "r_afc4f809b6e8", "je m’appelle": "bedf80b3acdc", "je ne m’appelle pas": "r_5982ac2a976f", "est-ce que je m’appelle… ?": "r_1fb0204bcace", "tu t’appelles": "226ebabfdc47", "tu ne t’appelles pas": "r_2a50de4a124f", "tu t’appelles comment ?": "r_2d16b9ffeeff", "il s’appelle / elle s’appelle": "r_1ad6e1e6fdcc", "il ne s’appelle pas": "r_34043ed5787e", "comment s’appelle-t-il ?": "r_f57595caa3e9", "nous nous appelons": "2c90bcd35986", "nous ne nous appelons pas": "r_fb2c3fba766a", "nous nous appelons… ?": "r_fc528ad8712a", "vous vous appelez": "dfd2f434b58c", "vous ne vous appelez pas": "r_809225d4550b", "comment vous appelez-vous ?": "r_7af8f8d29f2a", "ils s’appellent / elles s’appellent": "r_a85c958773a1", "ils ne s’appellent pas": "r_ef2f7d68061d", "comment s’appellent-ils ?": "r_6b8491aa968f", "zéro": "efc58ff149d0", "un": "dd3bc42b2cbb", "deux": "503c02f0c435", "trois": "dff3ee8d7473", "quatre": "1f411ddac746", "cinq": "64a7f9da472c", "six": "bec9703f7a45", "sept": "56b0df750d26", "huit": "8b84f324b370", "neuf": "1371484d6f72", "dix": "26ecab457b84", "onze": "9fd8fa2d0efa", "douze": "35d2dc35aafc", "treize": "e9794c9ad760", "quatorze": "ae9c35e7ce95", "quinze": "6c00d38dec51", "seize": "44b55eac2fcf", "dix-sept": "59a9336f9498", "dix-huit": "43d8db205bae", "dix-neuf": "963a6aeb73cc", "vingt": "ae2b1a2bbb4f", "vingt et un": "e561a9478b50", "vingt-deux": "e1924b28ecd3", "vingt-trois": "c20e1fde3471", "vingt-quatre": "150cd2ce559f", "vingt-cinq": "c96ac5bc2ecf", "vingt-six": "5e7db1adcc03", "vingt-sept": "55512540ab55", "vingt-huit": "5ae3bfcd50df", "vingt-neuf": "178219aef393", "trente": "8dc726b2de92", "trente et un": "b87c7e8e20b6", "trente-deux": "6d247b7ddb1a", "trente-trois": "05b6feaf978d", "trente-quatre": "f5aba25a114a", "trente-cinq": "02fcedbcc554", "trente-six": "1d6ddcf23447", "trente-sept": "0e4ee1d01fa1", "trente-huit": "af74c0c8761b", "trente-neuf": "65af3a8d3b61", "quarante": "dfbdd46947e1", "quarante et un": "e27be481fd83", "quarante-deux": "9b111f4576a9", "quarante-trois": "10147442952e", "quarante-quatre": "7985c2e37fc5", "quarante-cinq": "10257e3cc7cb", "quarante-six": "9ae5a993b664", "quarante-sept": "75de64a0d128", "quarante-huit": "a24b803984f2", "quarante-neuf": "27739c8c6091", "cinquante": "5ff6ffc5231d", "cinquante et un": "354f52c98710", "cinquante-deux": "2fb017d5ef23", "cinquante-trois": "52b810aa4cea", "cinquante-quatre": "1635c0fb2dce", "cinquante-cinq": "ac2be527fe28", "cinquante-six": "5ea59b76378d", "cinquante-sept": "64fb2f56082b", "cinquante-huit": "2060805f3381", "cinquante-neuf": "fbafd9a1679a", "soixante": "272b91b57ef1", "soixante et un": "0d6f05f5bb1f", "soixante-deux": "abedab05ca76", "soixante-trois": "5a43a439f034", "soixante-quatre": "588764e558d4", "soixante-cinq": "536d6490a6e8", "soixante-six": "e6ee8f883d47", "soixante-sept": "c2341deb0c6e", "soixante-huit": "b7aa9c80bcc7", "soixante-neuf": "92d194b2b8da", "soixante-dix": "1962616571e6", "soixante et onze": "844102be3d76", "soixante-douze": "d9644c21569c", "soixante-treize": "670f638351fa", "soixante-quatorze": "710dbb0f55fb", "soixante-quinze": "a3d1a4ffde82", "soixante-seize": "f4ae39f14a7b", "soixante-dix-sept": "ccec88e20292", "soixante-dix-huit": "1f43aff4a11c", "soixante-dix-neuf": "0e2943f47df2", "quatre-vingts": "4fd854aba623", "quatre-vingt-un": "0afefa43b241", "quatre-vingt-deux": "a3de558fb8af", "quatre-vingt-trois": "58c98a6ad7df", "quatre-vingt-quatre": "7c514d5795fa", "quatre-vingt-cinq": "87c7265f6bf6", "quatre-vingt-six": "cf2ac1079e53", "quatre-vingt-sept": "b9897670acb1", "quatre-vingt-huit": "475d4d42ef6c", "quatre-vingt-neuf": "88343ea9ff65", "quatre-vingt-dix": "30271f35dc37", "quatre-vingt-onze": "7e27274346d5", "quatre-vingt-douze": "f3ba66e9e8c1", "quatre-vingt-treize": "59d781b602e9", "quatre-vingt-quatorze": "cf8699f7e077", "quatre-vingt-quinze": "dc1b96a03e20", "quatre-vingt-seize": "ec490619bcee", "quatre-vingt-dix-sept": "9a9c468c83fc", "quatre-vingt-dix-huit": "5e0362952f66", "quatre-vingt-dix-neuf": "8cd573c0823e", "cent": "db9149cb38bc", "cent un": "r_11d911eb5c2f", "deux cents": "r_13bde942370e", "deux cent un": "r_0785967dfe1c", "mille": "r_5de12e3c1f9d", "dix mille": "r_27b03bf274f3", "un million": "r_c8ca02b453bd", "Il a un an.": "r_7b0ecdeb15fb", "Il a deux ans.": "r_961719c3de4e", "Il a trois ans.": "r_7c23be42502a", "Il a quatre ans.": "r_3c66d139be59", "Il a cinq ans.": "r_083419429b86", "Il a six ans.": "r_ae71616bbb51", "Il a sept ans.": "r_be83fd2b39b7", "Il a huit ans.": "r_cdb16f99c1a7", "Il a neuf ans.": "r_3271a2d9e90d", "Il a dix ans.": "r_c729c171d968", "zéro six, soixante-dix-neuf, soixante-douze, soixante-trois, vingt-huit": "r_13164b28b269", "zéro six, quatre-vingt-deux, quinze, soixante-cinq, quatre-vingt-dix-huit": "18928ba36808", "zéro sept, soixante-douze, trente et un, quatre-vingts, quatorze": "30f14221ea2b", "zéro six, quatre-vingt-onze, seize, quarante-huit, soixante-treize": "7bfa0cef9b6f", "zéro un, quarante-deux, soixante, soixante-dix, quatre-vingt-dix-sept": "225a97d12a5c", "zéro deux, quatre-vingt-dix-neuf, quatorze, cinquante-trois, quatre-vingt-neuf": "99b31f0b30b9", "lundi": "de23adaa61f1", "mardi": "912a883ea50f", "mercredi": "a6bbc9bcd5c5", "jeudi": "86bdcfaadb87", "vendredi": "851996c0dc98", "samedi": "785ee49b7e2b", "dimanche": "786dc31c2e95", "janvier": "2d1cc489cefd", "février": "4da5618d9ad4", "mars": "44a07a1c8cc7", "avril": "a028c8828218", "mai": "ea4440bd9471", "juin": "ea31a84e72bc", "juillet": "10bdde9a4a70", "août": "cd7668c3d36b", "septembre": "9d9d352f051c", "octobre": "1a4f501b71d8", "novembre": "9072c55d36d3", "décembre": "b8a91577f039", "arobase": "1c5cb16eda38", "point": "71a7ca855f38", "tiret": "189dce400416", "tiret bas": "e8e02fb2b367", "Quel jour sommes-nous aujourd’hui ? Aujourd’hui, nous sommes mardi.": "735bc2722500", "Vous êtes français ou chinois ?": "r_0eaf405a95d3", "Paul n’est pas au bureau aujourd’hui.": "r_9038b4b3ed5b", "Elle n’a pas de téléphone portable.": "r_4277a2caa889", "Mei et Liam ont trente-cinq et quarante ans.": "r_bb961157f14d", "Ils ne parlent pas japonais.": "r_20ce2f3b6786", "Nous travaillons dans un hôpital.": "r_585bd0f517f4", "Vous ne travaillez pas le dimanche.": "r_1e3f71d31ac3", "Tu habites à Lyon ?": "r_5de0ab217303", "Elles n’habitent pas à Paris.": "r_d4c8dbc635e3", "Nous étudions le français à Rennes.": "r_e67d1e2a3760"};
+const FILE_MAP = {"86f7e437faa5": "86f7e437faa5.mp3", "be67c57fe5b7": "be67c57fe5b7.mp3", "d1bc940f3076": "d1bc940f3076.mp3", "984c87d78cfe": "984c87d78cfe.mp3", "c74fe1ae42e2": "c74fe1ae42e2.mp3", "7dce5e045403": "7dce5e045403.mp3", "e2682d0b9a2c": "e2682d0b9a2c.mp3", "f4d86d360191": "f4d86d360191.mp3", "042dc4512fa3": "042dc4512fa3.mp3", "5bc56a2873ad": "5bc56a2873ad.mp3", "d312cc75dc28": "d312cc75dc28.mp3", "910a90401e7b": "910a90401e7b.mp3", "0a051e5c0063": "0a051e5c0063.mp3", "7107404d4e72": "7107404d4e72.mp3", "7a81af3e591a": "7a81af3e591a.mp3", "69a11c46a75d": "69a11c46a75d.mp3", "78fa1053807e": "78fa1053807e.mp3", "069ce3ef7d50": "069ce3ef7d50.mp3", "d77661cd826f": "d77661cd826f.mp3", "77bb3d0baf63": "77bb3d0baf63.mp3", "51e69892ab49": "51e69892ab49.mp3", "cabe1a1cd516": "cabe1a1cd516.mp3", "ec41280a42f7": "ec41280a42f7.mp3", "d8973bad7470": "d8973bad7470.mp3", "6370b6746444": "6370b6746444.mp3", "cc62e8d93eb6": "cc62e8d93eb6.mp3", "r_689a8e139487": "r_689a8e139487.mp3", "r_2662ee3cdfe7": "r_2662ee3cdfe7.mp3", "r_86274a0faa7a": "r_86274a0faa7a.mp3", "r_37b279465770": "r_37b279465770.mp3", "r_6e158bf85830": "r_6e158bf85830.mp3", "r_f64ef07a4a1a": "r_f64ef07a4a1a.mp3", "r_29921c33d5e3": "r_29921c33d5e3.mp3", "r_77f449b4d09f": "r_77f449b4d09f.mp3", "r_0a422b4329f4": "r_0a422b4329f4.mp3", "r_1bc85576d107": "r_1bc85576d107.mp3", "r_513905097ba2": "r_513905097ba2.mp3", "r_128a627be0b4": "r_128a627be0b4.mp3", "r_300bbf094356": "r_300bbf094356.mp3", "d93ccfa26bb0": "d93ccfa26bb0.mp3", "r_7c1e2f61f95f": "r_7c1e2f61f95f.mp3", "r_0da70a2b009e": "r_0da70a2b009e.mp3", "4b81589984f5": "4b81589984f5.mp3", "360e67400111": "360e67400111.mp3", "3ba0054ff242": "3ba0054ff242.mp3", "29192c62eeb9": "29192c62eeb9.mp3", "67650f4d15bb": "67650f4d15bb.mp3", "a21317bcaedc": "a21317bcaedc.mp3", "5a79ec7e8578": "5a79ec7e8578.mp3", "e8e0920c8d84": "e8e0920c8d84.mp3", "85a90a72b4fb": "85a90a72b4fb.mp3", "8b1e84b62a92": "8b1e84b62a92.mp3", "b8d2d5d63048": "b8d2d5d63048.mp3", "2a7302cd5826": "2a7302cd5826.mp3", "716263510d7e": "716263510d7e.mp3", "09fb6aaba794": "09fb6aaba794.mp3", "99e4ef93a37b": "99e4ef93a37b.mp3", "c5638e23c883": "c5638e23c883.mp3", "55c2c97643ae": "55c2c97643ae.mp3", "42f9f15e9931": "42f9f15e9931.mp3", "4eea486100d1": "4eea486100d1.mp3", "1a79cc30aa1e": "1a79cc30aa1e.mp3", "145815b80638": "145815b80638.mp3", "05236d3a8369": "05236d3a8369.mp3", "de92d4518764": "de92d4518764.mp3", "005e24d35b1f": "005e24d35b1f.mp3", "ff3fad503322": "ff3fad503322.mp3", "f614ac324abb": "f614ac324abb.mp3", "4559cc69e747": "4559cc69e747.mp3", "fd5e2b5aea95": "fd5e2b5aea95.mp3", "9ef0d54beeff": "9ef0d54beeff.mp3", "0ed28485b723": "0ed28485b723.mp3", "08a071f5154c": "08a071f5154c.mp3", "2e79b06e2ad8": "2e79b06e2ad8.mp3", "f55b05d65a7f": "f55b05d65a7f.mp3", "db1c7ecc46bf": "db1c7ecc46bf.mp3", "r_1c2fe20b1761": "r_1c2fe20b1761.mp3", "r_30a4303223ab": "r_30a4303223ab.mp3", "cc6d25d8cf84": "cc6d25d8cf84.mp3", "4784e47f3520": "4784e47f3520.mp3", "ed6a0e8d4846": "ed6a0e8d4846.mp3", "eceb9644dac6": "eceb9644dac6.mp3", "4bdfa99fcb2a": "4bdfa99fcb2a.mp3", "ee27929623e2": "ee27929623e2.mp3", "e6f52be556ba": "e6f52be556ba.mp3", "59636882cd23": "59636882cd23.mp3", "a4e5a50ddcac": "a4e5a50ddcac.mp3", "82bc0844b962": "82bc0844b962.mp3", "780c73dd5259": "780c73dd5259.mp3", "8bae3f7d0a46": "8bae3f7d0a46.mp3", "r_b8757b30c52c": "r_b8757b30c52c.mp3", "r_524eab00f9de": "r_524eab00f9de.mp3", "r_2a9d17e5eb40": "r_2a9d17e5eb40.mp3", "r_3600119fad73": "r_3600119fad73.mp3", "r_f7d9ff16001c": "r_f7d9ff16001c.mp3", "r_eea153dadb34": "r_eea153dadb34.mp3", "6fa1b94aca79": "6fa1b94aca79.mp3", "1b1821e0b9af": "1b1821e0b9af.mp3", "r_560ed42dbd96": "r_560ed42dbd96.mp3", "r_882722259585": "r_882722259585.mp3", "2e1c13672e14": "2e1c13672e14.mp3", "2da427c2c6f8": "2da427c2c6f8.mp3", "602e55bfecdb": "602e55bfecdb.mp3", "972415f661e7": "972415f661e7.mp3", "r_5a88af6ea2cf": "r_5a88af6ea2cf.mp3", "r_ee60caf6788d": "r_ee60caf6788d.mp3", "r_9bba6d59589b": "r_9bba6d59589b.mp3", "r_6d8cadeeafdb": "r_6d8cadeeafdb.mp3", "r_f9ba6a61a184": "r_f9ba6a61a184.mp3", "r_5588e24eb389": "r_5588e24eb389.mp3", "r_f3490e9d1802": "r_f3490e9d1802.mp3", "r_92a788cad556": "r_92a788cad556.mp3", "r_813376986da6": "r_813376986da6.mp3", "r_480ad65be63c": "r_480ad65be63c.mp3", "r_70b6f0226244": "r_70b6f0226244.mp3", "r_33506b0d557d": "r_33506b0d557d.mp3", "r_3ab1af09edc5": "r_3ab1af09edc5.mp3", "r_d061725534e9": "r_d061725534e9.mp3", "r_d79112a14656": "r_d79112a14656.mp3", "r_efe3aa082635": "r_efe3aa082635.mp3", "r_06af4a5dd704": "r_06af4a5dd704.mp3", "r_2394eac6f8a9": "r_2394eac6f8a9.mp3", "r_46b39535e9cc": "r_46b39535e9cc.mp3", "r_47dcea9ad015": "r_47dcea9ad015.mp3", "ad2b2312eab9": "ad2b2312eab9.mp3", "r_cade4a193f25": "r_cade4a193f25.mp3", "4bd5756083d0": "4bd5756083d0.mp3", "6a1824aa3398": "6a1824aa3398.mp3", "r_621eb8358c6a": "r_621eb8358c6a.mp3", "1a623cd52ed2": "1a623cd52ed2.mp3", "r_43c4e1e5e994": "r_43c4e1e5e994.mp3", "r_191feb9d05dd": "r_191feb9d05dd.mp3", "r_82eda6823d29": "r_82eda6823d29.mp3", "r_acf52a4d7dbb": "r_acf52a4d7dbb.mp3", "r_1ca889aeed47": "r_1ca889aeed47.mp3", "5389e6035dab": "5389e6035dab.mp3", "bb201380b2bc": "bb201380b2bc.mp3", "r_d92596f52ab7": "r_d92596f52ab7.mp3", "r_7fc1122937de": "r_7fc1122937de.mp3", "r_007e3bd0feb4": "r_007e3bd0feb4.mp3", "r_fb357305e1dc": "r_fb357305e1dc.mp3", "d5d1d01d1984": "d5d1d01d1984.mp3", "9fd504e0b8ed": "9fd504e0b8ed.mp3", "r_4f2ea94d0660": "r_4f2ea94d0660.mp3", "af4b9f1af8ff": "af4b9f1af8ff.mp3", "r_b7fd7748b554": "r_b7fd7748b554.mp3", "r_ff15cb2a0066": "r_ff15cb2a0066.mp3", "674b24a253ab": "674b24a253ab.mp3", "r_852de661bc4b": "r_852de661bc4b.mp3", "r_5ddde064d17e": "r_5ddde064d17e.mp3", "e1b0fae00af8": "e1b0fae00af8.mp3", "acfcc9caf893": "acfcc9caf893.mp3", "r_7ab6b520ab29": "r_7ab6b520ab29.mp3", "de8d24e94df5": "de8d24e94df5.mp3", "c6db603b147c": "c6db603b147c.mp3", "r_1b40f0c42b5b": "r_1b40f0c42b5b.mp3", "r_cd977f28c59d": "r_cd977f28c59d.mp3", "r_ef21cd673fcc": "r_ef21cd673fcc.mp3", "r_5dae32408b08": "r_5dae32408b08.mp3", "9099bb9139dc": "9099bb9139dc.mp3", "r_7d4044e2775c": "r_7d4044e2775c.mp3", "85860357e021": "85860357e021.mp3", "r_4f854fa47e54": "r_4f854fa47e54.mp3", "11d23f5883c4": "11d23f5883c4.mp3", "r_bb15a42d1d4f": "r_bb15a42d1d4f.mp3", "e13b4485b325": "e13b4485b325.mp3", "r_7e1abcfc84eb": "r_7e1abcfc84eb.mp3", "e5f6c49b45ba": "e5f6c49b45ba.mp3", "r_f97b49b8963e": "r_f97b49b8963e.mp3", "2d3d478e0465": "2d3d478e0465.mp3", "f36e49a030f6": "f36e49a030f6.mp3", "r_90800aeffc73": "r_90800aeffc73.mp3", "r_3bb08175b9bc": "r_3bb08175b9bc.mp3", "r_21cf3588597c": "r_21cf3588597c.mp3", "bd23e88962f6": "bd23e88962f6.mp3", "r_702d41de664a": "r_702d41de664a.mp3", "430984649180": "430984649180.mp3", "r_e80ba31eadb2": "r_e80ba31eadb2.mp3", "488c5fe352c7": "488c5fe352c7.mp3", "2efa84e56929": "2efa84e56929.mp3", "r_5891c077a540": "r_5891c077a540.mp3", "184f773d09e1": "184f773d09e1.mp3", "309861f719bd": "309861f719bd.mp3", "47d96c74acdc": "47d96c74acdc.mp3", "9440376f2c26": "9440376f2c26.mp3", "r_cd14423c5290": "r_cd14423c5290.mp3", "f494d72f43c2": "f494d72f43c2.mp3", "r_1787f737d03d": "r_1787f737d03d.mp3", "ecfaaa9a6306": "ecfaaa9a6306.mp3", "r_ac098e979802": "r_ac098e979802.mp3", "r_5c0ab5bd350e": "r_5c0ab5bd350e.mp3", "r_bcd120557d9e": "r_bcd120557d9e.mp3", "8ac181f04c7b": "8ac181f04c7b.mp3", "e9cc35d0388f": "e9cc35d0388f.mp3", "r_52ed4b50df8a": "r_52ed4b50df8a.mp3", "ff447afc1832": "ff447afc1832.mp3", "r_8f002e0d3919": "r_8f002e0d3919.mp3", "9a25b617359c": "9a25b617359c.mp3", "73bb025311c6": "73bb025311c6.mp3", "1283a122a15a": "1283a122a15a.mp3", "r_504111795c7e": "r_504111795c7e.mp3", "370830d50496": "370830d50496.mp3", "r_aa5ce294f7f1": "r_aa5ce294f7f1.mp3", "r_add02f2f5313": "r_add02f2f5313.mp3", "r_e3fde0920f6b": "r_e3fde0920f6b.mp3", "r_7f9046248b1b": "r_7f9046248b1b.mp3", "985e2d2b7025": "985e2d2b7025.mp3", "f08912d2d996": "f08912d2d996.mp3", "r_ae6023f15b2e": "r_ae6023f15b2e.mp3", "r_68be74bd26c7": "r_68be74bd26c7.mp3", "r_9b80e2196339": "r_9b80e2196339.mp3", "r_28b23bbc8b5a": "r_28b23bbc8b5a.mp3", "r_6985ad58feb2": "r_6985ad58feb2.mp3", "r_381366149428": "r_381366149428.mp3", "r_38ef83ddde65": "r_38ef83ddde65.mp3", "r_ad66b467e8bf": "r_ad66b467e8bf.mp3", "r_bf44e4981875": "r_bf44e4981875.mp3", "r_abc828e2c58a": "r_abc828e2c58a.mp3", "r_9fb72d957cf2": "r_9fb72d957cf2.mp3", "r_e47b78ce464e": "r_e47b78ce464e.mp3", "r_b14122f0cdd9": "r_b14122f0cdd9.mp3", "r_8006735836c6": "r_8006735836c6.mp3", "r_6030c40a8213": "r_6030c40a8213.mp3", "r_7b288c913421": "r_7b288c913421.mp3", "r_722de900c185": "r_722de900c185.mp3", "r_90a638055eb1": "r_90a638055eb1.mp3", "r_6c82ecf1b3ca": "r_6c82ecf1b3ca.mp3", "r_ae6936336a81": "r_ae6936336a81.mp3", "r_0c214faa211e": "r_0c214faa211e.mp3", "r_4070d23b94fa": "r_4070d23b94fa.mp3", "r_a4d4880ade16": "r_a4d4880ade16.mp3", "r_151891f819ab": "r_151891f819ab.mp3", "r_65f53104e9e0": "r_65f53104e9e0.mp3", "r_d4c7944d2074": "r_d4c7944d2074.mp3", "r_a75ebd8d506b": "r_a75ebd8d506b.mp3", "r_c4103f577a42": "r_c4103f577a42.mp3", "r_a43053199cfe": "r_a43053199cfe.mp3", "r_586caecdda92": "r_586caecdda92.mp3", "r_26e082f71af6": "r_26e082f71af6.mp3", "r_988c56ddfe7e": "r_988c56ddfe7e.mp3", "r_16c68f4a1641": "r_16c68f4a1641.mp3", "r_97cb38d1afbf": "r_97cb38d1afbf.mp3", "r_ff207a041884": "r_ff207a041884.mp3", "r_4eaf2fa401ad": "r_4eaf2fa401ad.mp3", "r_57453a2dff3c": "r_57453a2dff3c.mp3", "r_48d45983c673": "r_48d45983c673.mp3", "r_b0432349c530": "r_b0432349c530.mp3", "r_808482df8ac0": "r_808482df8ac0.mp3", "r_1ef621a4fe73": "r_1ef621a4fe73.mp3", "r_75bdf75e3bf4": "r_75bdf75e3bf4.mp3", "r_8908b23514da": "r_8908b23514da.mp3", "r_5e7a2e6f8722": "r_5e7a2e6f8722.mp3", "r_19c21a440572": "r_19c21a440572.mp3", "r_f5ed2f0aa9d0": "r_f5ed2f0aa9d0.mp3", "r_957614ed3a7b": "r_957614ed3a7b.mp3", "r_1279e724eb21": "r_1279e724eb21.mp3", "r_8bbb9f2c339f": "r_8bbb9f2c339f.mp3", "r_efb06aec40f1": "r_efb06aec40f1.mp3", "r_e7716cff6162": "r_e7716cff6162.mp3", "r_460a8e82bd35": "r_460a8e82bd35.mp3", "r_b9d2eb597e16": "r_b9d2eb597e16.mp3", "r_56a9d1c3b3b1": "r_56a9d1c3b3b1.mp3", "r_3d390448cd0b": "r_3d390448cd0b.mp3", "r_3349a3395ca3": "r_3349a3395ca3.mp3", "r_c33542b0b2e4": "r_c33542b0b2e4.mp3", "r_dcbb02e60d98": "r_dcbb02e60d98.mp3", "r_1492689ff053": "r_1492689ff053.mp3", "r_d64aea44f4a8": "r_d64aea44f4a8.mp3", "r_d7c6d64e9afe": "r_d7c6d64e9afe.mp3", "r_e64586f7c5c2": "r_e64586f7c5c2.mp3", "r_2c3beb46b41f": "r_2c3beb46b41f.mp3", "r_815920678197": "r_815920678197.mp3", "r_a9e04943fd9e": "r_a9e04943fd9e.mp3", "r_8725725518b7": "r_8725725518b7.mp3", "r_9a210e71afb8": "r_9a210e71afb8.mp3", "r_b545b6dcada7": "r_b545b6dcada7.mp3", "r_5cfcc5b365ba": "r_5cfcc5b365ba.mp3", "r_c8b69ab62082": "r_c8b69ab62082.mp3", "r_be571744694c": "r_be571744694c.mp3", "r_c6809f421d6a": "r_c6809f421d6a.mp3", "r_b22fac4e7454": "r_b22fac4e7454.mp3", "r_03f0e624da03": "r_03f0e624da03.mp3", "r_0d18514f46cf": "r_0d18514f46cf.mp3", "r_891ff2b1b6dd": "r_891ff2b1b6dd.mp3", "r_689c2e61786a": "r_689c2e61786a.mp3", "r_b990c6ffaabf": "r_b990c6ffaabf.mp3", "r_aa5ffa4daf74": "r_aa5ffa4daf74.mp3", "r_fc3d947d0820": "r_fc3d947d0820.mp3", "r_5e385e265287": "r_5e385e265287.mp3", "r_4b8c730f25a7": "r_4b8c730f25a7.mp3", "r_10c3c04ce986": "r_10c3c04ce986.mp3", "r_8bce05611f61": "r_8bce05611f61.mp3", "33b8860fa76f": "33b8860fa76f.mp3", "r_ea381fd17bc9": "r_ea381fd17bc9.mp3", "r_1b128b69292c": "r_1b128b69292c.mp3", "r_35ef1c9f4551": "r_35ef1c9f4551.mp3", "r_565b34f11ed3": "r_565b34f11ed3.mp3", "r_2771ed4ea1d4": "r_2771ed4ea1d4.mp3", "r_ec3817c79013": "r_ec3817c79013.mp3", "c28dc2426cb2": "c28dc2426cb2.mp3", "82b20190bed6": "82b20190bed6.mp3", "5968677867db": "5968677867db.mp3", "r_1321c60853a0": "r_1321c60853a0.mp3", "f996c947f2d6": "f996c947f2d6.mp3", "r_dfe060e0b570": "r_dfe060e0b570.mp3", "17e8a7dd083b": "17e8a7dd083b.mp3", "8f292a227eec": "8f292a227eec.mp3", "f1f9124bab8e": "f1f9124bab8e.mp3", "r_e7e9c817b95c": "r_e7e9c817b95c.mp3", "r_642c04240cf7": "r_642c04240cf7.mp3", "r_ac6338cd7666": "r_ac6338cd7666.mp3", "a8e9e8e25acf": "a8e9e8e25acf.mp3", "287683924394": "287683924394.mp3", "c25ad42b8cad": "c25ad42b8cad.mp3", "739b36e35204": "739b36e35204.mp3", "c4634cfc8bd1": "c4634cfc8bd1.mp3", "r_8a8849099c9a": "r_8a8849099c9a.mp3", "r_3c2ee73db0d8": "r_3c2ee73db0d8.mp3", "e502ea03c252": "e502ea03c252.mp3", "r_a269b2209bd8": "r_a269b2209bd8.mp3", "r_56497bc55bcf": "r_56497bc55bcf.mp3", "r_117249211952": "r_117249211952.mp3", "r_2b2f241e31a2": "r_2b2f241e31a2.mp3", "r_7ab67164a350": "r_7ab67164a350.mp3", "b819cea4ae0c": "b819cea4ae0c.mp3", "r_869a279ccb21": "r_869a279ccb21.mp3", "r_902b0b99ea6f": "r_902b0b99ea6f.mp3", "351f685e2c0c": "351f685e2c0c.mp3", "r_2d95fd9a21bf": "r_2d95fd9a21bf.mp3", "r_8c01e68726b0": "r_8c01e68726b0.mp3", "r_60ca2a22264c": "r_60ca2a22264c.mp3", "r_06ace148f628": "r_06ace148f628.mp3", "r_5b08980b82c5": "r_5b08980b82c5.mp3", "c4bc641e979c": "c4bc641e979c.mp3", "r_8d3aea56acbf": "r_8d3aea56acbf.mp3", "r_cb4ad95d80ef": "r_cb4ad95d80ef.mp3", "eff5c69d1893": "eff5c69d1893.mp3", "r_78c092356cf9": "r_78c092356cf9.mp3", "r_7f36dae91ed3": "r_7f36dae91ed3.mp3", "r_04468089af60": "r_04468089af60.mp3", "r_ec48776fe915": "r_ec48776fe915.mp3", "r_074f447d12ca": "r_074f447d12ca.mp3", "a83aff48e936": "a83aff48e936.mp3", "r_11a7f5f9e4a2": "r_11a7f5f9e4a2.mp3", "r_48049bd3bbed": "r_48049bd3bbed.mp3", "4a10deb99ab4": "4a10deb99ab4.mp3", "r_ef8b318105a8": "r_ef8b318105a8.mp3", "r_f08d3da3626c": "r_f08d3da3626c.mp3", "r_a6b8433515b4": "r_a6b8433515b4.mp3", "r_5f9b37e31c01": "r_5f9b37e31c01.mp3", "r_2c7bc7a1a322": "r_2c7bc7a1a322.mp3", "ff93aca514a0": "ff93aca514a0.mp3", "r_1992866ab851": "r_1992866ab851.mp3", "r_e8599f3fc241": "r_e8599f3fc241.mp3", "ecf9dae296a3": "ecf9dae296a3.mp3", "r_75a6385a3004": "r_75a6385a3004.mp3", "r_3ff5fafe9853": "r_3ff5fafe9853.mp3", "r_875f2774709c": "r_875f2774709c.mp3", "r_2a179bbbf577": "r_2a179bbbf577.mp3", "r_f4b22adbea4e": "r_f4b22adbea4e.mp3", "f8ac3ff83f0a": "f8ac3ff83f0a.mp3", "r_bb00039b0ee2": "r_bb00039b0ee2.mp3", "r_c8746e1dd150": "r_c8746e1dd150.mp3", "fbb24b79e6a2": "fbb24b79e6a2.mp3", "r_39fa99633f4f": "r_39fa99633f4f.mp3", "r_cc3179256392": "r_cc3179256392.mp3", "r_7ecfb2fa133e": "r_7ecfb2fa133e.mp3", "r_55f875d9fc24": "r_55f875d9fc24.mp3", "r_eb69d2d95307": "r_eb69d2d95307.mp3", "5080069e9d0f": "5080069e9d0f.mp3", "46b8ae571507": "46b8ae571507.mp3", "r_0ede6b615608": "r_0ede6b615608.mp3", "73b196236499": "73b196236499.mp3", "9dc457a3fd59": "9dc457a3fd59.mp3", "r_9eea8d548969": "r_9eea8d548969.mp3", "r_1875b7ef037a": "r_1875b7ef037a.mp3", "deef43076d40": "deef43076d40.mp3", "r_16e2388a4096": "r_16e2388a4096.mp3", "1fc517754091": "1fc517754091.mp3", "3cba6183c346": "3cba6183c346.mp3", "r_61e29cbdf501": "r_61e29cbdf501.mp3", "5b8d1084ff63": "5b8d1084ff63.mp3", "c31ad8abdb9f": "c31ad8abdb9f.mp3", "r_b27e9a28e389": "r_b27e9a28e389.mp3", "r_77b02d75df4a": "r_77b02d75df4a.mp3", "eb70a162cf39": "eb70a162cf39.mp3", "r_6193068429c4": "r_6193068429c4.mp3", "ec0ab3c21770": "ec0ab3c21770.mp3", "r_3c97d4686ac0": "r_3c97d4686ac0.mp3", "r_82220272eed4": "r_82220272eed4.mp3", "cf73cb2b7559": "cf73cb2b7559.mp3", "r_7399f14d7ad7": "r_7399f14d7ad7.mp3", "r_ad2fdb235aa8": "r_ad2fdb235aa8.mp3", "r_acd91c4aad73": "r_acd91c4aad73.mp3", "r_0fc74a0851d1": "r_0fc74a0851d1.mp3", "r_68430d41d21e": "r_68430d41d21e.mp3", "f4aaf79fd663": "f4aaf79fd663.mp3", "r_3ba2631aefed": "r_3ba2631aefed.mp3", "r_f447dade9ce7": "r_f447dade9ce7.mp3", "84d20fc59e29": "84d20fc59e29.mp3", "r_d604d0fede20": "r_d604d0fede20.mp3", "r_27b2ee7ccab2": "r_27b2ee7ccab2.mp3", "r_117d2907e573": "r_117d2907e573.mp3", "r_c3c2595429ca": "r_c3c2595429ca.mp3", "r_f6feb05000fd": "r_f6feb05000fd.mp3", "a79e2943c5bb": "a79e2943c5bb.mp3", "r_e65dbba097c9": "r_e65dbba097c9.mp3", "r_e07f12b3a129": "r_e07f12b3a129.mp3", "36f31a976b49": "36f31a976b49.mp3", "r_cdf4e71251fb": "r_cdf4e71251fb.mp3", "r_de08a219fc0f": "r_de08a219fc0f.mp3", "r_c8abace56429": "r_c8abace56429.mp3", "r_03826512c6f4": "r_03826512c6f4.mp3", "r_8727c573c6fa": "r_8727c573c6fa.mp3", "fa3bf683846d": "fa3bf683846d.mp3", "r_02bd963caefd": "r_02bd963caefd.mp3", "r_975e1e303f9e": "r_975e1e303f9e.mp3", "cc85e0cb891b": "cc85e0cb891b.mp3", "r_a63f30fcbf5c": "r_a63f30fcbf5c.mp3", "r_ef243b6da243": "r_ef243b6da243.mp3", "r_8a3876c1affb": "r_8a3876c1affb.mp3", "r_9fb02be63ba4": "r_9fb02be63ba4.mp3", "r_afc4f809b6e8": "r_afc4f809b6e8.mp3", "bedf80b3acdc": "bedf80b3acdc.mp3", "r_5982ac2a976f": "r_5982ac2a976f.mp3", "r_1fb0204bcace": "r_1fb0204bcace.mp3", "226ebabfdc47": "226ebabfdc47.mp3", "r_2a50de4a124f": "r_2a50de4a124f.mp3", "r_2d16b9ffeeff": "r_2d16b9ffeeff.mp3", "r_1ad6e1e6fdcc": "r_1ad6e1e6fdcc.mp3", "r_34043ed5787e": "r_34043ed5787e.mp3", "r_f57595caa3e9": "r_f57595caa3e9.mp3", "2c90bcd35986": "2c90bcd35986.mp3", "r_fb2c3fba766a": "r_fb2c3fba766a.mp3", "r_fc528ad8712a": "r_fc528ad8712a.mp3", "dfd2f434b58c": "dfd2f434b58c.mp3", "r_809225d4550b": "r_809225d4550b.mp3", "r_7af8f8d29f2a": "r_7af8f8d29f2a.mp3", "r_a85c958773a1": "r_a85c958773a1.mp3", "r_ef2f7d68061d": "r_ef2f7d68061d.mp3", "r_6b8491aa968f": "r_6b8491aa968f.mp3", "efc58ff149d0": "efc58ff149d0.mp3", "dd3bc42b2cbb": "dd3bc42b2cbb.mp3", "503c02f0c435": "503c02f0c435.mp3", "dff3ee8d7473": "dff3ee8d7473.mp3", "1f411ddac746": "1f411ddac746.mp3", "64a7f9da472c": "64a7f9da472c.mp3", "bec9703f7a45": "bec9703f7a45.mp3", "56b0df750d26": "56b0df750d26.mp3", "8b84f324b370": "8b84f324b370.mp3", "1371484d6f72": "1371484d6f72.mp3", "26ecab457b84": "26ecab457b84.mp3", "9fd8fa2d0efa": "9fd8fa2d0efa.mp3", "35d2dc35aafc": "35d2dc35aafc.mp3", "e9794c9ad760": "e9794c9ad760.mp3", "ae9c35e7ce95": "ae9c35e7ce95.mp3", "6c00d38dec51": "6c00d38dec51.mp3", "44b55eac2fcf": "44b55eac2fcf.mp3", "59a9336f9498": "59a9336f9498.mp3", "43d8db205bae": "43d8db205bae.mp3", "963a6aeb73cc": "963a6aeb73cc.mp3", "ae2b1a2bbb4f": "ae2b1a2bbb4f.mp3", "e561a9478b50": "e561a9478b50.mp3", "e1924b28ecd3": "e1924b28ecd3.mp3", "c20e1fde3471": "c20e1fde3471.mp3", "150cd2ce559f": "150cd2ce559f.mp3", "c96ac5bc2ecf": "c96ac5bc2ecf.mp3", "5e7db1adcc03": "5e7db1adcc03.mp3", "55512540ab55": "55512540ab55.mp3", "5ae3bfcd50df": "5ae3bfcd50df.mp3", "178219aef393": "178219aef393.mp3", "8dc726b2de92": "8dc726b2de92.mp3", "b87c7e8e20b6": "b87c7e8e20b6.mp3", "6d247b7ddb1a": "6d247b7ddb1a.mp3", "05b6feaf978d": "05b6feaf978d.mp3", "f5aba25a114a": "f5aba25a114a.mp3", "02fcedbcc554": "02fcedbcc554.mp3", "1d6ddcf23447": "1d6ddcf23447.mp3", "0e4ee1d01fa1": "0e4ee1d01fa1.mp3", "af74c0c8761b": "af74c0c8761b.mp3", "65af3a8d3b61": "65af3a8d3b61.mp3", "dfbdd46947e1": "dfbdd46947e1.mp3", "e27be481fd83": "e27be481fd83.mp3", "9b111f4576a9": "9b111f4576a9.mp3", "10147442952e": "10147442952e.mp3", "7985c2e37fc5": "7985c2e37fc5.mp3", "10257e3cc7cb": "10257e3cc7cb.mp3", "9ae5a993b664": "9ae5a993b664.mp3", "75de64a0d128": "75de64a0d128.mp3", "a24b803984f2": "a24b803984f2.mp3", "27739c8c6091": "27739c8c6091.mp3", "5ff6ffc5231d": "5ff6ffc5231d.mp3", "354f52c98710": "354f52c98710.mp3", "2fb017d5ef23": "2fb017d5ef23.mp3", "52b810aa4cea": "52b810aa4cea.mp3", "1635c0fb2dce": "1635c0fb2dce.mp3", "ac2be527fe28": "ac2be527fe28.mp3", "5ea59b76378d": "5ea59b76378d.mp3", "64fb2f56082b": "64fb2f56082b.mp3", "2060805f3381": "2060805f3381.mp3", "fbafd9a1679a": "fbafd9a1679a.mp3", "272b91b57ef1": "272b91b57ef1.mp3", "0d6f05f5bb1f": "0d6f05f5bb1f.mp3", "abedab05ca76": "abedab05ca76.mp3", "5a43a439f034": "5a43a439f034.mp3", "588764e558d4": "588764e558d4.mp3", "536d6490a6e8": "536d6490a6e8.mp3", "e6ee8f883d47": "e6ee8f883d47.mp3", "c2341deb0c6e": "c2341deb0c6e.mp3", "b7aa9c80bcc7": "b7aa9c80bcc7.mp3", "92d194b2b8da": "92d194b2b8da.mp3", "1962616571e6": "1962616571e6.mp3", "844102be3d76": "844102be3d76.mp3", "d9644c21569c": "d9644c21569c.mp3", "670f638351fa": "670f638351fa.mp3", "710dbb0f55fb": "710dbb0f55fb.mp3", "a3d1a4ffde82": "a3d1a4ffde82.mp3", "f4ae39f14a7b": "f4ae39f14a7b.mp3", "ccec88e20292": "ccec88e20292.mp3", "1f43aff4a11c": "1f43aff4a11c.mp3", "0e2943f47df2": "0e2943f47df2.mp3", "4fd854aba623": "4fd854aba623.mp3", "0afefa43b241": "0afefa43b241.mp3", "a3de558fb8af": "a3de558fb8af.mp3", "58c98a6ad7df": "58c98a6ad7df.mp3", "7c514d5795fa": "7c514d5795fa.mp3", "87c7265f6bf6": "87c7265f6bf6.mp3", "cf2ac1079e53": "cf2ac1079e53.mp3", "b9897670acb1": "b9897670acb1.mp3", "475d4d42ef6c": "475d4d42ef6c.mp3", "88343ea9ff65": "88343ea9ff65.mp3", "30271f35dc37": "30271f35dc37.mp3", "7e27274346d5": "7e27274346d5.mp3", "f3ba66e9e8c1": "f3ba66e9e8c1.mp3", "59d781b602e9": "59d781b602e9.mp3", "cf8699f7e077": "cf8699f7e077.mp3", "dc1b96a03e20": "dc1b96a03e20.mp3", "ec490619bcee": "ec490619bcee.mp3", "9a9c468c83fc": "9a9c468c83fc.mp3", "5e0362952f66": "5e0362952f66.mp3", "8cd573c0823e": "8cd573c0823e.mp3", "db9149cb38bc": "db9149cb38bc.mp3", "r_11d911eb5c2f": "r_11d911eb5c2f.mp3", "r_13bde942370e": "r_13bde942370e.mp3", "r_0785967dfe1c": "r_0785967dfe1c.mp3", "r_5de12e3c1f9d": "r_5de12e3c1f9d.mp3", "r_27b03bf274f3": "r_27b03bf274f3.mp3", "r_c8ca02b453bd": "r_c8ca02b453bd.mp3", "r_7b0ecdeb15fb": "r_7b0ecdeb15fb.mp3", "r_961719c3de4e": "r_961719c3de4e.mp3", "r_7c23be42502a": "r_7c23be42502a.mp3", "r_3c66d139be59": "r_3c66d139be59.mp3", "r_083419429b86": "r_083419429b86.mp3", "r_ae71616bbb51": "r_ae71616bbb51.mp3", "r_be83fd2b39b7": "r_be83fd2b39b7.mp3", "r_cdb16f99c1a7": "r_cdb16f99c1a7.mp3", "r_3271a2d9e90d": "r_3271a2d9e90d.mp3", "r_c729c171d968": "r_c729c171d968.mp3", "r_13164b28b269": "r_13164b28b269.mp3", "18928ba36808": "18928ba36808.mp3", "30f14221ea2b": "30f14221ea2b.mp3", "7bfa0cef9b6f": "7bfa0cef9b6f.mp3", "225a97d12a5c": "225a97d12a5c.mp3", "99b31f0b30b9": "99b31f0b30b9.mp3", "de23adaa61f1": "de23adaa61f1.mp3", "912a883ea50f": "912a883ea50f.mp3", "a6bbc9bcd5c5": "a6bbc9bcd5c5.mp3", "86bdcfaadb87": "86bdcfaadb87.mp3", "851996c0dc98": "851996c0dc98.mp3", "785ee49b7e2b": "785ee49b7e2b.mp3", "786dc31c2e95": "786dc31c2e95.mp3", "2d1cc489cefd": "2d1cc489cefd.mp3", "4da5618d9ad4": "4da5618d9ad4.mp3", "44a07a1c8cc7": "44a07a1c8cc7.mp3", "a028c8828218": "a028c8828218.mp3", "ea4440bd9471": "ea4440bd9471.mp3", "ea31a84e72bc": "ea31a84e72bc.mp3", "10bdde9a4a70": "10bdde9a4a70.mp3", "cd7668c3d36b": "cd7668c3d36b.mp3", "9d9d352f051c": "9d9d352f051c.mp3", "1a4f501b71d8": "1a4f501b71d8.mp3", "9072c55d36d3": "9072c55d36d3.mp3", "b8a91577f039": "b8a91577f039.mp3", "1c5cb16eda38": "1c5cb16eda38.mp3", "71a7ca855f38": "71a7ca855f38.mp3", "189dce400416": "189dce400416.mp3", "e8e02fb2b367": "e8e02fb2b367.mp3", "735bc2722500": "735bc2722500.mp3", "r_0eaf405a95d3": "r_0eaf405a95d3.mp3", "r_9038b4b3ed5b": "r_9038b4b3ed5b.mp3", "r_4277a2caa889": "r_4277a2caa889.mp3", "r_bb961157f14d": "r_bb961157f14d.mp3", "r_20ce2f3b6786": "r_20ce2f3b6786.mp3", "r_585bd0f517f4": "r_585bd0f517f4.mp3", "r_1e3f71d31ac3": "r_1e3f71d31ac3.mp3", "r_5de0ab217303": "r_5de0ab217303.mp3", "r_d4c8dbc635e3": "r_d4c8dbc635e3.mp3", "r_e67d1e2a3760": "r_e67d1e2a3760.mp3", "ex_778a56d5dca1": "ex_778a56d5dca1.mp3", "ex_79e707abca28": "ex_79e707abca28.mp3", "ex_9c01d318cf61": "ex_9c01d318cf61.mp3", "ex_d182132924a8": "ex_d182132924a8.mp3", "ex_7f5c62ce2cec": "ex_7f5c62ce2cec.mp3", "ex_819189a5974b": "ex_819189a5974b.mp3", "ex_969256c36e19": "ex_969256c36e19.mp3", "ex_0d97236ba783": "ex_0d97236ba783.mp3", "ex_318b86c3ef4e": "ex_318b86c3ef4e.mp3", "ex_ea553d4e90d6": "ex_ea553d4e90d6.mp3", "ex_003b7aae837d": "ex_003b7aae837d.mp3", "ex_8327ca1c91a4": "ex_8327ca1c91a4.mp3", "ex_4227ca5706ba": "ex_4227ca5706ba.mp3", "ex_d109622b4821": "ex_d109622b4821.mp3", "ex_e0727907081c": "ex_e0727907081c.mp3", "ex_29a27ce40bf4": "ex_29a27ce40bf4.mp3", "ex_98ed8519f741": "ex_98ed8519f741.mp3", "ex_d7ac5944a71f": "ex_d7ac5944a71f.mp3", "ex_c6012a22ea27": "ex_c6012a22ea27.mp3", "ex_e8ddc4f6c90a": "ex_e8ddc4f6c90a.mp3", "ex_f0c9ee07f07e": "ex_f0c9ee07f07e.mp3", "ex_d93174bdc37a": "ex_d93174bdc37a.mp3", "ex_d0796d365188": "ex_d0796d365188.mp3", "ex_a167002f1959": "ex_a167002f1959.mp3", "ex_7e13e9a77b40": "ex_7e13e9a77b40.mp3", "ex_1568b492bfc0": "ex_1568b492bfc0.mp3", "ex_5d37a67431e1": "ex_5d37a67431e1.mp3", "ex_bd3aebc29a5f": "ex_bd3aebc29a5f.mp3", "ex_5870d8e9d89d": "ex_5870d8e9d89d.mp3", "ex_3839bd2f6ba3": "ex_3839bd2f6ba3.mp3", "ex_471732651701": "ex_471732651701.mp3", "ex_7b19921dd5ed": "ex_7b19921dd5ed.mp3", "ex_510140194f6f": "ex_510140194f6f.mp3", "ex_8cea2c59be70": "ex_8cea2c59be70.mp3", "ex_7afadb89222a": "ex_7afadb89222a.mp3", "ex_18c76f9a3185": "ex_18c76f9a3185.mp3", "ex_48506baf7fdf": "ex_48506baf7fdf.mp3", "ex_50f907b5a05a": "ex_50f907b5a05a.mp3", "ex_cd9c458e6023": "ex_cd9c458e6023.mp3", "ex_3bbd14ed8b65": "ex_3bbd14ed8b65.mp3"};
+
+let currentAudio = null;
+let sequenceTimer = null;
+
+function stopSpeech() {
+  if (sequenceTimer) { clearTimeout(sequenceTimer); sequenceTimer = null; }
+  if (currentAudio) { currentAudio.pause(); currentAudio.currentTime = 0; currentAudio = null; }
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  document.querySelectorAll('.speak.playing, .audio-btn.playing').forEach(el => el.classList.remove('playing'));
+}
+
+function playByKey(assetKey, customRate, activeEl, onEndCallback) {
+  stopSpeech();
+  const baseRate = parseFloat(document.getElementById('rateSelect').value) || 1.0;
+  const rate = customRate || baseRate;
+  if (activeEl) activeEl.classList.add('playing');
+  let src = null;
+  if (window.AUDIO_B64 && window.AUDIO_B64[assetKey]) {
+    src = 'data:audio/mpeg;base64,' + window.AUDIO_B64[assetKey];
+  } else if (FILE_MAP[assetKey]) {
+    src = './audio/' + FILE_MAP[assetKey];
+  }
+  if (src) {
+    const audio = new Audio(src);
+    if ('preservesPitch' in audio) audio.preservesPitch = true;
+    if ('webkitPreservesPitch' in audio) audio.webkitPreservesPitch = true;
+    audio.playbackRate = rate;
+    currentAudio = audio;
+    audio.onended = () => { if (activeEl) activeEl.classList.remove('playing'); currentAudio = null; if (onEndCallback) onEndCallback(); };
+    audio.onerror = () => { if (activeEl) activeEl.classList.remove('playing'); currentAudio = null; };
+    audio.play().catch(() => { if (activeEl) activeEl.classList.remove('playing'); });
+  }
+}
+
+function speakText(text, customRate, activeEl, onEndCallback) {
+  const key = (text || '').trim();
+  const fid = MANIFEST[key];
+  if (fid) {
+    playByKey(fid, customRate, activeEl, onEndCallback);
+  } else if ('speechSynthesis' in window) {
+    stopSpeech();
+    const u = new SpeechSynthesisUtterance(key);
+    u.lang = 'fr-FR';
+    u.rate = customRate || parseFloat(document.getElementById('rateSelect').value) || 1.0;
+    if (activeEl) activeEl.classList.add('playing');
+    u.onend = () => { if (activeEl) activeEl.classList.remove('playing'); if (onEndCallback) onEndCallback(); };
+    window.speechSynthesis.speak(u);
+  }
+}
+
+function playExamFid(fid, btnEl) { playByKey('ex_' + fid, null, btnEl); }
+function speakEl(el) { if (sequenceTimer) { clearTimeout(sequenceTimer); sequenceTimer = null; } speakText(el.getAttribute('data-fr'), null, el); }
+function playSequence(items, idx = 0) {
+  if (idx >= items.length) return;
+  speakText(items[idx].text, null, items[idx].el, () => {
+    sequenceTimer = setTimeout(() => playSequence(items, idx + 1), 300);
+  });
+}
+
+function makeBtn(label, tts) {
+  const safe = (tts || label).replace(/"/g, '&quot;');
+  return `<button class="speak" onclick="speakEl(this)" data-fr="${safe}"><span>🔊</span><span class="fr-txt">${label}</span></button>`;
+}
+
+function toggleBlindMode() {
+  document.body.classList.toggle('blind-mode');
+  const on = document.body.classList.contains('blind-mode');
+  document.getElementById('blindToggleBtn').textContent = on ? '👂 盲听：开' : '👂 盲听：关';
+}
+
+function switchTab(tabId) {
+  document.querySelectorAll('#navTabs .tab-btn').forEach(t => {
+    const active = t.dataset.tab === tabId;
+    t.className = active
+      ? 'tab-btn whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]'
+      : 'tab-btn whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-semibold bg-[var(--secondary)] text-[var(--muted-foreground)]';
+  });
+  document.querySelectorAll('main .section').forEach(s => s.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+document.querySelectorAll('#navTabs .tab-btn').forEach(tab => tab.addEventListener('click', () => switchTab(tab.dataset.tab)));
+
+function numberToFrench(n) {
+  n = parseInt(n, 10);
+  if (isNaN(n) || n < 0 || n > 100) return { word: '', logic: '' };
+  const units = ['zéro','un','deux','trois','quatre','cinq','six','sept','huit','neuf','dix','onze','douze','treize','quatorze','quinze','seize','dix-sept','dix-huit','dix-neuf'];
+  const tens = ['','','vingt','trente','quarante','cinquante','soixante'];
+  if (n < 20) return { word: units[n], logic: n <= 16 ? '0–16 独立词根' : '10 + ' + (n - 10) };
+  if (n < 70) {
+    const t = Math.floor(n / 10), u = n % 10;
+    if (u === 0) return { word: tens[t], logic: t + ' × 10' };
+    if (u === 1) return { word: tens[t] + ' et un', logic: (t * 10) + ' + 1（加 et）' };
+    return { word: tens[t] + '-' + units[u], logic: (t * 10) + ' + ' + u };
+  }
+  if (n < 80) return n === 71 ? { word: 'soixante et onze', logic: '60 + 11（加 et）' } : { word: 'soixante-' + units[n - 60], logic: '60 + ' + (n - 60) };
+  if (n === 80) return { word: 'quatre-vingts', logic: '4 × 20（单独 80 有 -s）' };
+  if (n < 100) return { word: 'quatre-vingt-' + units[n - 80], logic: '4 × 20 + ' + (n - 80) + '（无 s，不加 et）' };
+  return { word: 'cent', logic: '100 = cent' };
+}
+
+const LETTER_MAP = Object.fromEntries(ALPHABET.map(([l, _, tts]) => [l, tts]));
+LETTER_MAP['É'] = 'é accent aigu'; LETTER_MAP['Ç'] = 'cé cédille';
+function wordSpelledTts(w) {
+  return w.toUpperCase().split('').map(c => LETTER_MAP[c] || c).join(', ');
+}
+
+function renderAll() {
+  // 00. Email points
+  document.getElementById('emailGrid').innerHTML = DATA.meta.emailPoints.map(p => `
+    <div onclick="switchTab('sec-${p.tab}')" class="cursor-pointer p-3 rounded-xl bg-[var(--secondary)] border border-[var(--border)] hover:border-[var(--primary)] transition-all space-y-1">
+      <div class="text-xs font-bold text-[var(--primary)]">考点 ${p.id} · ${p.fr}</div>
+      <div class="text-xs text-[var(--muted-foreground)]">${p.cn}</div>
+    </div>
+  `).join('');
+
+  // 01. Alphabet
+  document.getElementById('alphabetGrid').innerHTML = ALPHABET.map(([l, ipa, tts, star]) => `
+    <button class="speak flex-col items-center justify-center py-2.5" onclick="speakEl(this)" data-fr="${tts}">
+      <span class="text-base font-bold">${l}${star ? '⭐' : ''}</span>
+      <span class="text-xs text-[var(--muted-foreground)]">${ipa}</span>
+    </button>
+  `).join('');
+
+  document.getElementById('accentTermsGrid').innerHTML = DATA.accentTerms.map(a => `
+    <div class="p-2.5 rounded-lg bg-[var(--secondary)] border border-[var(--border)] space-y-1">
+      <div class="flex items-center justify-between gap-2"><strong>${a.sym}</strong>${makeBtn(a.name, a.tts)}</div>
+      <div>${makeBtn(a.ex, a.exTts)}</div>
+    </div>
+  `).join('');
+
+  document.getElementById('spellPhrasesGrid').innerHTML = DATA.spellPhrases.map(p => `
+    <div class="p-2.5 rounded-lg bg-[var(--secondary)] border border-[var(--border)] space-y-1">
+      ${makeBtn(p.fr, p.tts || p.fr)}
+      <div class="text-xs text-[var(--muted-foreground)]">${p.cn}</div>
+    </div>
+  `).join('');
+
+  document.getElementById('teacherSpellGrid').innerHTML = DATA.teacherSpellWords.map(it => {
+    const cap = it.w.charAt(0) + it.w.slice(1).toLowerCase();
+    return `
+      <div class="p-2.5 rounded-lg bg-[var(--secondary)] border border-[var(--border)] flex items-center justify-between gap-2">
+        <div><strong class="text-xs">${it.w}</strong><div class="text-xs text-[var(--muted-foreground)]">${it.cat}</div></div>
+        <div class="flex gap-1">${makeBtn('拼读', wordSpelledTts(it.w))}${makeBtn('整词', cap)}</div>
+      </div>
+    `;
+  }).join('');
+
+  // 02. Se présenter
+  document.getElementById('selfIntroBlocks').innerHTML = DATA.selfIntroBlocks.map(b => `
+    <div class="p-3 rounded-xl bg-[var(--secondary)] border border-[var(--border)] space-y-1">
+      <div class="text-xs font-bold">${b.step}</div>
+      <div>${makeBtn(b.fr, b.tts || b.fr)}</div>
+      <div class="text-xs text-[var(--muted-foreground)]">${b.cn}</div>
+    </div>
+  `).join('');
+
+  document.getElementById('selfIntroFulls').innerHTML = DATA.selfIntroFulls.map(f => `
+    <div class="p-3.5 rounded-xl bg-[var(--secondary)] border border-[var(--border)] space-y-1.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <strong class="text-sm">${f.title}</strong>
+        ${makeBtn('▶️ 整段原声连读', f.fr)}
+      </div>
+      <p class="text-xs font-semibold">${f.fr}</p>
+      <p class="text-xs text-[var(--muted-foreground)]">${f.cn}</p>
+    </div>
+  `).join('');
+
+  document.getElementById('capRulesBox').innerHTML = DATA.capitalizationRules.map(c => `
+    <div class="p-3 rounded-xl bg-[var(--secondary)] border border-[var(--border)] space-y-1">
+      <strong>${c.ok ? '✅' : '🚫'} ${c.rule}</strong>
+      <p class="text-[var(--muted-foreground)]">${c.ex}</p>
+    </div>
+  `).join('');
+
+  // 03. Présenter une personne
+  document.getElementById('personTemplates').innerHTML = DATA.personTemplates.map(p => `
+    <div class="p-3.5 rounded-xl bg-[var(--secondary)] border border-[var(--border)] space-y-1.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <strong class="text-xs sm:text-sm">${p.title}</strong>
+        ${makeBtn('🔊 听整段范文', p.fr)}
+      </div>
+      <p class="text-xs font-semibold">${p.fr}</p>
+      <p class="text-xs text-[var(--muted-foreground)]">${p.cn}</p>
+    </div>
+  `).join('');
+
+  document.getElementById('greetingsGrid').innerHTML = DATA.greetingsAndPolite.map(g => `
+    <div class="p-2.5 rounded-lg bg-[var(--secondary)] border border-[var(--border)] space-y-1">
+      ${makeBtn(g.fr)}<div class="text-xs text-[var(--muted-foreground)]">${g.cn}</div>
+    </div>
+  `).join('');
+
+  document.getElementById('toniquesGrid').innerHTML = DATA.toniques.map(t => `
+    <div class="p-2.5 rounded-lg bg-[var(--secondary)] border border-[var(--border)] space-y-1">
+      <div class="text-xs font-bold">${t.pair}</div>
+      ${makeBtn(t.fr)}
+      <div class="text-xs text-[var(--muted-foreground)]">${t.cn}</div>
+    </div>
+  `).join('');
+
+  // 04-05. 9 Themes Questions & Answers
+  document.getElementById('qaThemesBox').innerHTML = DATA.qaThemes.map(q => `
+    <div class="p-3.5 rounded-xl bg-[var(--secondary)] border border-[var(--border)] space-y-2">
+      <div class="text-sm font-bold text-[var(--primary)]">维度 ${q.num} · ${q.dim}</div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs">
+        <div class="p-2 rounded-lg bg-[var(--card)] border border-[var(--border)] space-y-1">
+          <strong class="block text-[var(--muted-foreground)]">礼貌问法 (vous)</strong>
+          <div class="flex flex-wrap gap-1">${q.vous.map(s => makeBtn(s)).join('')}</div>
+        </div>
+        <div class="p-2 rounded-lg bg-[var(--card)] border border-[var(--border)] space-y-1">
+          <strong class="block text-[var(--muted-foreground)]">熟人问法 (tu)</strong>
+          <div class="flex flex-wrap gap-1">${q.tu.map(s => makeBtn(s)).join('')}</div>
+        </div>
+        <div class="p-2 rounded-lg bg-[var(--card)] border border-[var(--border)] space-y-1">
+          <strong class="block text-[var(--muted-foreground)]">标准回答示范</strong>
+          <div class="flex flex-wrap gap-1">${q.ans.map((s, idx) => makeBtn(s, (q.ansTts && q.ansTts[idx]) || s)).join('')}</div>
+        </div>
+      </div>
+      <div class="text-xs text-[var(--muted-foreground)]">⚠️ <strong>避坑提示：</strong>${q.trap}</div>
+    </div>
+  `).join('');
+
+  // 06-07. Nationalities, Professions, Workplaces, Pluriel
+  document.getElementById('natTableFull').innerHTML = `
+    <table class="w-full text-left border-collapse text-xs">
+      <thead><tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+        <th class="py-2 pr-2">国家/地区</th><th class="py-2 pr-2">法语国家名 (与介词)</th><th class="py-2 pr-2">阳性 / 阴性整句点读</th><th class="py-2 pr-2">对应语言</th><th class="py-2">变位规律</th>
+      </tr></thead>
+      <tbody class="divide-y divide-[var(--border)]">
+        ${DATA.nationalitiesFull.map(n => `
+          <tr>
+            <td class="py-2 pr-2 font-semibold">${n.cn}${n.star ? ' ★' : ''}</td>
+            <td class="py-2 pr-2">${makeBtn(n.country, `${n.country}. ${n.lang}.`)}</td>
+            <td class="py-2 pr-2">${makeBtn(`${n.m} / ${n.f}`, `Il est ${n.m}. Elle est ${n.f}.`)}</td>
+            <td class="py-2 pr-2">${n.lang}</td>
+            <td class="py-2 text-[var(--muted-foreground)]">${n.rule}</td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+
+  document.getElementById('profTableFull').innerHTML = `
+    <table class="w-full text-left border-collapse text-xs">
+      <thead><tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+        <th class="py-2 pr-2">职业</th><th class="py-2 pr-2">阳性 / 阴性整句点读</th><th class="py-2">词尾变化规律</th>
+      </tr></thead>
+      <tbody class="divide-y divide-[var(--border)]">
+        ${DATA.professionsFull.map(p => `
+          <tr>
+            <td class="py-2 pr-2 font-semibold">${p.cn}${p.star ? ' ★' : ''}</td>
+            <td class="py-2 pr-2">${makeBtn(`${p.m} / ${p.f}`, `Il est ${p.m}. Elle est ${p.f}.`)}</td>
+            <td class="py-2 text-[var(--muted-foreground)]">${p.group}</td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+
+  document.getElementById('workplacesGrid').innerHTML = DATA.workplaces.map(w => `
+    <div class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-[var(--secondary)] border border-[var(--border)]">
+      ${makeBtn(w.fr)}<span class="text-xs text-[var(--muted-foreground)]">${w.cn}</span>
+    </div>
+  `).join('');
+
+  document.getElementById('plurielGrid').innerHTML = DATA.plurielPairs.map(p => `
+    <div class="p-3 rounded-xl bg-[var(--secondary)] border border-[var(--border)] space-y-1">
+      <div class="flex flex-wrap items-center gap-1.5">${makeBtn(p.sg)} <span>→</span> ${makeBtn(p.pl)}</div>
+      <div class="text-xs text-[var(--muted-foreground)]">${p.cn}</div>
+    </div>
+  `).join('');
+
+  // 08. Conjugation
+  renderVerbDetail(0);
+  document.getElementById('allVerbsSummary').innerHTML = `
+    <table class="w-full text-left border-collapse text-xs">
+      <thead><tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+        <th class="py-2">主语</th>
+        ${DATA.verbsComplete.map(v => `<th class="py-2">${v.inf}</th>`).join('')}
+      </tr></thead>
+      <tbody class="divide-y divide-[var(--border)]">
+        ${[0,1,2,3,4,5].map(ri => `
+          <tr>
+            <td class="py-2 font-bold">${DATA.verbsComplete[0].rows[ri][0]}</td>
+            ${DATA.verbsComplete.map(v => `<td class="py-2">${makeBtn(v.rows[ri][1])}</td>`).join('')}
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+
+  // 09. ALL 0-100 numbers
+  let numHtml = '';
+  for (let n = 0; n <= 100; n++) {
+    const w = numberToFrench(n).word;
+    numHtml += `<div class="flex items-center justify-between p-1.5 rounded-lg bg-[var(--secondary)] border border-[var(--border)]"><strong class="text-xs pl-1">${n}</strong>${makeBtn(w)}</div>`;
+  }
+  document.getElementById('all101NumbersGrid').innerHTML = numHtml;
+  document.getElementById('bigNumsRow').innerHTML = DATA.bigNumbers.map(b => makeBtn(`${b.n} = ${b.w}`, b.w)).join('');
+  document.getElementById('agePronBox').innerHTML = DATA.agePron.map(a => makeBtn(a.mark, a.txt)).join('');
+  document.getElementById('phonesRow').innerHTML = DATA.phones.slice(0, 3).map(p => makeBtn(p.display, p.tts)).join('');
+  document.getElementById('emailSymRow').innerHTML = [['@ = arobase','arobase'],['. = point','point'],['- = tiret','tiret'],['_ = tiret bas','tiret bas']].map(([l, t]) => makeBtn(l, t)).join('');
+  document.getElementById('daysRow').innerHTML = DATA.days.map(d => makeBtn(d)).join('');
+  document.getElementById('monthsRow').innerHTML = DATA.months.map(m => makeBtn(m)).join('');
+}
+
+function renderVerbDetail(idx) {
+  const v = DATA.verbsComplete[idx];
+  document.getElementById('verbSelector').innerHTML = DATA.verbsComplete.map((item, i) => `
+    <button onclick="renderVerbDetail(${i})" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] ${i === idx ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--secondary)]'}">${item.inf}</button>
+  `).join('');
+
+  document.getElementById('verbDetailBox').innerHTML = `
+    <div class="p-4 rounded-xl bg-[var(--secondary)] border border-[var(--border)] space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <strong class="text-sm">${v.inf} — ${v.cn}</strong>
+          <span class="ml-2 px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-xs">${v.type}</span>
+        </div>
+        <button onclick="playVerbAff(${idx})" class="px-3 py-1 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">▶️ 连播肯定变位</button>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead><tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+            <th class="py-2">主语</th><th class="py-2">肯定形式 (Affirmatif)</th><th class="py-2">否定形式 (Négatif)</th><th class="py-2">常用疑问句 (Interrogatif)</th>
+          </tr></thead>
+          <tbody class="divide-y divide-[var(--border)]">
+            ${v.rows.map(([pro, aff, neg, qst]) => `
+              <tr>
+                <td class="py-2 font-bold">${pro}</td>
+                <td class="py-2">${makeBtn(aff)}</td>
+                <td class="py-2">${makeBtn(neg)}</td>
+                <td class="py-2">${makeBtn(qst)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+      <div class="text-xs text-[var(--muted-foreground)]">💡 ${v.tip}</div>
+    </div>
+  `;
+}
+
+function playVerbAff(idx) {
+  stopSpeech();
+  const rows = DATA.verbsComplete[idx].rows;
+  playSequence(rows.map(r => ({ text: r[1], el: null })));
+}
+
+function updateNumExplorer(val) {
+  const v = Math.max(0, Math.min(100, parseInt(val || 0, 10)));
+  document.getElementById('numInput').value = v;
+  document.getElementById('numSlider').value = v;
+  const info = numberToFrench(v);
+  document.getElementById('numWordOut').textContent = info.word;
+  document.getElementById('numLogicOut').textContent = '拆分逻辑：' + info.logic;
+}
+function speakExplorerNum() { speakText(document.getElementById('numWordOut').textContent); }
+function playAlphabetAll() {
+  stopSpeech();
+  const btns = Array.from(document.querySelectorAll('#alphabetGrid .speak'));
+  playSequence(btns.map(el => ({ text: el.getAttribute('data-fr'), el })));
+}
+
+// Written Exam Test Suite
+let timerSec = 3600, timerHandle = null;
+function toggleTimer() {
+  const btn = document.getElementById('timerBtn');
+  if (timerHandle) { clearInterval(timerHandle); timerHandle = null; btn.textContent = '继续计时'; return; }
+  btn.textContent = '暂停计时';
+  timerHandle = setInterval(() => {
+    if (timerSec > 0) timerSec--;
+    const m = String(Math.floor(timerSec / 60)).padStart(2, '0'), s = String(timerSec % 60).padStart(2, '0');
+    document.getElementById('timerDisplay').textContent = `⏱ ${m}:${s}`;
+    if (timerSec === 0) { clearInterval(timerHandle); timerHandle = null; gradeTest(); }
+  }, 1000);
+}
+
+function renderTest() {
+  document.getElementById('t1Box').innerHTML = TEST.t1_alphabet.map((it, i) => `
+    <div class="p-3 rounded-xl bg-[var(--secondary)] border border-[var(--border)] space-y-2">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-semibold">${it.prompt}</span>
+        <button class="audio-btn" onclick="playExamFid('${it.fid}', this)">🔊 听拼读</button>
+      </div>
+      <input type="text" id="t1_${i}" placeholder="写出听到的法语单词（注意重音符！）" class="w-full bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-xs outline-none" />
+      <div id="fb_t1_${i}" class="text-xs font-semibold"></div>
+    </div>
+  `).join('');
+
+  document.getElementById('t2ListenBox').innerHTML = TEST.t2_numbers_listen.map((it, i) => `
+    <div class="p-2.5 rounded-xl bg-[var(--secondary)] border border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2"><button class="audio-btn" onclick="playExamFid('${it.fid}', this)">🔊 听录音</button><span class="text-xs font-semibold">${it.label}</span></div>
+      <div class="flex items-center gap-2"><input type="text" id="t2l_${i}" placeholder="填数字或邮箱…" class="w-52 bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2.5 py-1 text-xs outline-none" /><span id="fb_t2l_${i}" class="text-xs font-semibold"></span></div>
+    </div>
+  `).join('');
+
+  document.getElementById('t2WriteBox').innerHTML = TEST.t2_numbers_write.map((it, i) => `
+    <div class="p-2 rounded-lg bg-[var(--secondary)] border border-[var(--border)] space-y-1">
+      <div class="flex items-center gap-2"><strong class="text-sm w-10">${it.num} →</strong><input type="text" id="t2w_${i}" placeholder="用法语字母拼写…" class="flex-1 bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2.5 py-1 text-xs outline-none" /></div>
+      <div id="fb_t2w_${i}" class="text-xs font-semibold"></div>
+    </div>
+  `).join('');
+
+  document.getElementById('t3Box').innerHTML = TEST.t3_conjugation.map((it, i) => `
+    <div class="p-2.5 rounded-lg bg-[var(--secondary)] border border-[var(--border)] space-y-1">
+      <div class="text-xs font-semibold">${it.q}</div>
+      <div class="flex flex-wrap items-center gap-2">
+        <input type="text" id="t3_${i}" placeholder="填入动词变位…" class="w-56 bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2.5 py-1 text-xs outline-none" />
+        <span id="fb_t3_${i}" class="text-xs font-semibold"></span>
+      </div>
+    </div>
+  `).join('');
+
+  document.getElementById('t4Box').innerHTML = TEST.t4_gender_plural.map((it, i) => `
+    <div class="p-2.5 rounded-lg bg-[var(--secondary)] border border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
+      <div class="text-xs"><span class="px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] font-semibold mr-2">${it.dir}</span><strong>${it.given}</strong> →</div>
+      <div class="flex items-center gap-2 flex-wrap"><input type="text" id="t4_${i}" placeholder="写出转换形式…" class="w-48 bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2.5 py-1 text-xs outline-none" /><span id="fb_t4_${i}" class="text-xs font-semibold"></span></div>
+    </div>
+  `).join('');
+
+  document.getElementById('t5Box').innerHTML = TEST.t5_questions_9themes.map((it, i) => `
+    <div class="p-2.5 rounded-lg bg-[var(--secondary)] border border-[var(--border)] space-y-1.5">
+      <div class="text-xs font-semibold">${it.cue}</div>
+      <input type="text" id="t5_${i}" placeholder="写出完整的法语问句…" class="w-full bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-3 py-1.5 text-xs outline-none" />
+      <div id="fb_t5_${i}" class="text-xs font-semibold"></div>
+    </div>
+  `).join('');
+
+  const w = TEST.t6_writing_present;
+  document.getElementById('t6Box').innerHTML = `
+    <div class="p-3.5 rounded-xl bg-[var(--secondary)] border border-[var(--border)] space-y-2">
+      <div class="text-xs font-bold">${w.prompt}</div>
+      <ul class="grid grid-cols-1 sm:grid-cols-2 gap-1 text-xs text-[var(--muted-foreground)] list-disc pl-4">${w.bullets.map(b => `<li>${b}</li>`).join('')}</ul>
+      <textarea id="t6_text" rows="4" placeholder="在此写出 Camille LEBAS 的完整介绍短文…" class="w-full bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] rounded-lg p-3 text-xs outline-none"></textarea>
+      <div id="fb_t6" class="space-y-1.5 text-xs"></div>
+    </div>
+  `;
+
+  document.getElementById('oralBox').innerHTML = TEST.oral6Stages.map((st, i) => `
+    <div class="p-3 rounded-xl bg-[var(--secondary)] border border-[var(--border)] space-y-1.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 flex-wrap"><button class="audio-btn" onclick="playExamFid('${st.q_fid}', this)">🔊 听考官提问</button><span class="text-xs font-semibold">${st.cn}</span></div>
+        <button onclick="document.getElementById('oa_${i}').style.display='block'" class="px-2.5 py-1 rounded-lg text-xs bg-[var(--card)] border border-[var(--border)]">💡 原文与范答</button>
+      </div>
+      <div id="oa_${i}" style="display:none" class="pt-1.5 border-t border-[var(--border)] text-xs space-y-1">
+        <div><strong>考官：</strong>${st.q}</div>
+        <div class="flex flex-wrap items-center gap-2"><strong>范答：</strong><span>${st.sample}</span><button class="audio-btn" onclick="playExamFid('${st.s_fid}', this)">🔊 听范答</button></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function norm(s) { return (s||'').trim().toLowerCase().replace(/’/g,"'").replace(/[?.!,;:]/g,'').replace(/\s*-\s*/g,'-').replace(/\s+/g,' ').trim(); }
+function normQ(s) { return norm(s).replace(/-/g,' ').replace(/\s+/g,' '); }
+function mark(id, ok) { const e = document.getElementById(id); e.classList.remove('ans-ok','ans-bad'); e.classList.add(ok ? 'ans-ok' : 'ans-bad'); }
+
+function gradeTest() {
+  let score = 0;
+  TEST.t1_alphabet.forEach((it, i) => {
+    const raw = document.getElementById(`t1_${i}`).value.trim().toUpperCase();
+    const ok = raw === it.word.toUpperCase() || (it.word === 'ÉRIC' && raw === 'ERIC');
+    const exact = raw === it.word.toUpperCase();
+    if (ok) score += 0.5;
+    mark(`t1_${i}`, ok);
+    document.getElementById(`fb_t1_${i}`).innerHTML = exact ? `✅ +0.5 (${it.word})` : (ok ? `⚠️ +0.5 但注意重音符 ÉRIC！` : `❌ 正确答案：<strong>${it.word}</strong>（${it.hint}）`) + ` <button class="audio-btn" onclick="playExamFid('${it.word_fid}', this)">🔊 读词</button>`;
+  });
+  TEST.t2_numbers_listen.forEach((it, i) => {
+    const val = document.getElementById(`t2l_${i}`).value.replace(/\s+/g, '').toLowerCase();
+    const ok = it.ans.some(a => a.toLowerCase() === val);
+    if (ok) score += 0.5;
+    mark(`t2l_${i}`, ok);
+    document.getElementById(`fb_t2l_${i}`).innerHTML = ok ? `✅ +0.5 (${it.show})` : `❌ 答案：<strong>${it.show}</strong>`;
+  });
+  TEST.t2_numbers_write.forEach((it, i) => {
+    const val = norm(document.getElementById(`t2w_${i}`).value);
+    const ok = it.ans.some(a => norm(a) === val);
+    if (ok) score += 0.3;
+    mark(`t2w_${i}`, ok);
+    document.getElementById(`fb_t2w_${i}`).innerHTML = (ok ? `✅ +0.3 ` : `❌ <strong>${it.ans[0]}</strong> (${it.note}) `) + makeBtn('听', it.ans[0]);
+  });
+  TEST.t3_conjugation.forEach((it, i) => {
+    const val = norm(document.getElementById(`t3_${i}`).value);
+    const ok = it.ans.some(a => norm(a) === val);
+    if (ok) score += 0.3;
+    mark(`t3_${i}`, ok);
+    document.getElementById(`fb_t3_${i}`).innerHTML = (ok ? `✅ +0.3 ` : `❌ <strong>${it.ans[0]}</strong> (${it.note}) `) + makeBtn('听整句', it.full);
+  });
+  TEST.t4_gender_plural.forEach((it, i) => {
+    const val = norm(document.getElementById(`t4_${i}`).value);
+    const ok = it.ans.some(a => norm(a) === val);
+    if (ok) score += 0.3;
+    mark(`t4_${i}`, ok);
+    document.getElementById(`fb_t4_${i}`).innerHTML = (ok ? `✅ +0.3 ` : `❌ <strong>${it.ans[0]}</strong> (${it.note}) `) + makeBtn('听整句', it.full);
+  });
+  TEST.t5_questions_9themes.forEach((it, i) => {
+    const val = normQ(document.getElementById(`t5_${i}`).value);
+    const ok = it.ans.some(a => normQ(a) === val);
+    if (ok) score += 0.3;
+    mark(`t5_${i}`, ok);
+    document.getElementById(`fb_t5_${i}`).innerHTML = (ok ? `✅ +0.3 ` : `❌ 参考：<strong>${it.model}</strong> `) + `<button class="audio-btn" onclick="playExamFid('${it.fid}', this)">🔊 听问句</button>`;
+  });
+  const w = TEST.t6_writing_present;
+  const essay = (document.getElementById('t6_text').value || '').replace(/’/g, "'");
+  let hits = 0;
+  const checksHtml = w.checks.map(c => {
+    const hit = new RegExp(c.regex, 'i').test(essay);
+    if (hit) hits++;
+    return `<span class="inline-block px-2 py-0.5 rounded mr-1 mb-1 bg-[var(--card)] border border-[var(--border)] font-semibold">${hit ? '✅' : '❌'} ${c.label}</span>`;
+  }).join('');
+  const wScore = (hits / 6) * 1.7;
+  score += wScore;
+  document.getElementById('fb_t6').innerHTML = `
+    <div class="font-bold">写作采分点：${hits}/6 项命中 (+${wScore.toFixed(1)} pts)</div>
+    <div>${checksHtml}</div>
+    <div class="pt-1 flex flex-wrap items-center gap-2"><strong>参考范文：</strong><span>${w.model}</span><button class="audio-btn" onclick="playExamFid('${w.fid}', this)">🔊 听整段范文</button></div>
+  `;
+
+  const final = Math.min(20, score);
+  document.getElementById('liveScoreBadge').textContent = `总分：${final.toFixed(1)} / 20`;
+  const rep = document.getElementById('scoreReport');
+  rep.style.display = 'block';
+  rep.innerHTML = `<div class="text-base font-bold">📊 本次笔试模考得分：${final.toFixed(1)} / 20 分</div><p class="text-xs text-[var(--muted-foreground)] mt-1">${final >= 16 ? '🏆 状态极佳！今晚 18h15 笔试稳拿高分，交卷前花 2 分钟核对一遍重音符、连字符和 -ent！' : '💡 重点复盘标 ❌ 的动词词尾、阴阳性重音（è）与 70–99 数字拼写，重听一遍听力部分即可大幅提分！'}</p>`;
+  rep.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+function resetTest() { renderTest(); document.getElementById('scoreReport').style.display='none'; document.getElementById('liveScoreBadge').textContent='待批改 · / 20'; }
+
+renderAll();
+renderTest();
+
+</script>
+</body>
+</html>

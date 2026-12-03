@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>CIREFE DEB-B · 11月12日笔试 & 11月17日口语 终极冲刺中心 (C/A/B 三卷)</title>
+  <script src="./assets/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --foreground: #0f172a;
+      --card: #ffffff;
+      --secondary: #f1f5f9;
+      --muted-foreground: #475569;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0b1120;
+        --foreground: #f1f5f9;
+        --card: #111827;
+        --secondary: #1e293b;
+        --muted-foreground: #94a3b8;
+        --border: #1f2937;
+        --primary: #3b82f6;
+        --primary-foreground: #ffffff;
+      }
+    }
+    
+    .audio-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 8px;
+      background: var(--secondary);
+      color: var(--foreground);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 12.5px;
+      transition: all 0.14s ease;
+    }
+    .audio-btn:hover { border-color: var(--primary); transform: translateY(-1px); }
+    .audio-btn.playing {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .ans-ok { border-color: #16a34a !important; }
+    .ans-bad { border-color: #dc2626 !important; }
+
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased">
+  <div class="bg-[var(--secondary)] border-b border-[var(--border)] px-4 py-1.5 text-xs flex flex-wrap items-center justify-center gap-2.5">
+    <a href="./index.html" class="underline hover:text-[var(--primary)]">🏠 云端总入口</a>
+    <span>·</span>
+    <a href="./eval2.html" class="underline hover:text-[var(--primary)]">🎯 Éval 2 (L6–11)</a>
+    <span>·</span>
+    <a href="./eval1.html" class="underline hover:text-[var(--primary)]">📘 Éval 1 (L0–5)</a>
+    <span>·</span>
+    <a href="./numbers_listening.html" class="underline hover:text-[var(--primary)]">🔢 数字听力</a>
+    <span>·</span>
+    <span class="font-bold text-[var(--primary)]">📝 冲刺三卷</span>
+  </div>
+
+  <header class="sticky top-0 z-40 bg-[var(--card)] border-b border-[var(--border)] px-4 py-3 shadow-sm">
+    <div class="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <div class="flex flex-wrap items-center gap-2">
+          <h1 class="text-base font-bold text-[var(--foreground)]">🎯 CIREFE DEB-B · 11月12日笔试 &amp; 11月17日口语 终极冲刺中心</h1>
+          <span id="liveScoreBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)]">待批改 · 满分 20 分</span>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)]">笔试：11月12日周四 18h15–19h15 (1小时) · 口语：11月17日周二 18h15–19h15 · 男女双考官巴黎原声连读</p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5 text-xs">
+        <button id="btnSetC" onclick="switchExamSet('C')" class="px-3 py-1.5 rounded-lg font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">🔥 C 卷 (11.12 押题统考)</button>
+        <button id="btnSetA" onclick="switchExamSet('A')" class="px-2.5 py-1.5 rounded-lg font-semibold bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)]">A 卷 (标准)</button>
+        <button id="btnSetB" onclick="switchExamSet('B')" class="px-2.5 py-1.5 rounded-lg font-semibold bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)]">B 卷 (进阶)</button>
+        <select id="rateSelect" class="bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2 py-1.5 text-xs outline-none">
+          <option value="1" selected>1.0x 原速</option>
+          <option value="0.82">0.82x 慢速</option>
+        </select>
+        <span id="timerDisplay" class="px-2.5 py-1.5 rounded-lg bg-[var(--secondary)] border border-[var(--border)] font-mono font-semibold">⏱ 60:00</span>
+        <button onclick="toggleTimer()" id="timerBtn" class="px-2.5 py-1.5 rounded-lg bg-[var(--secondary)] border border-[var(--border)] font-medium">开始计时</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto p-4 space-y-5 pb-20">
+
+    <!-- Newly Extracted Séance 7 & 8 Key Exam Gems -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-bold">🔥 考前必读：从第 7、8 次课扫描件深挖出的 4 大隐藏原题考点</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">针对 Margot Ziaja 老师最新邮件的 9 项清单，把扫描图片里的原题句型一网打尽（点击即可听巴黎原声连读）</p>
+        </div>
+        <button onclick="toggleSprintPanel()" id="sprintToggleBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--secondary)] border border-[var(--border)]">收起/展开 4 大隐藏考点</button>
+      </div>
+
+      <div id="sprintPanel" class="space-y-3 pt-2 border-t border-[var(--border)]">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="p-3 rounded-xl bg-[var(--secondary)] border border-[var(--border)] space-y-1.5">
+            <strong class="text-xs block">① 姓 (nom de famille) vs 名 (prénom) 填空原题</strong>
+            <div id="sprintNomBox" class="space-y-1.5"></div>
+          </div>
+          <div class="p-3 rounded-xl bg-[var(--secondary)] border border-[var(--border)] space-y-1.5">
+            <strong class="text-xs block">② 年龄 1–10 岁必读联诵（9 岁 neuf‿ans 浊化为 /v/！）</strong>
+            <div id="sprintAgeBox" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-[var(--secondary)] border border-[var(--border)] space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <strong class="text-xs">③ Séance 8 核心动词短文完形《Les activités de Paul》（串联 habiter / travailler / parler / étudier）</strong>
+            <button id="sprintPaulBtn" class="audio-btn">🔊 听整段连读</button>
+          </div>
+          <p id="sprintPaulTxt" class="text-xs font-semibold"></p>
+          <p id="sprintPaulCn" class="text-xs text-[var(--muted-foreground)]"></p>
+        </div>
+
+        <div class="p-3 rounded-xl bg-[var(--secondary)] border border-[var(--border)] space-y-2">
+          <strong class="text-xs block">④ Séance 7 Bilan 人物卡片（特别警惕：双人复数卡 Ils s’appellent… / Ils ont…！）</strong>
+          <div id="sprintPersonsBox" class="space-y-2"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Exam Banner & Action Bar -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 id="examTitle" class="text-base font-bold"></h2>
+        <p id="examSub" class="text-xs text-[var(--muted-foreground)] mt-0.5"></p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button onclick="gradeFullExam()" class="px-4 py-2 rounded-lg text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)]">✅ 交卷并计算总分 (/20)</button>
+        <button onclick="resetExam()" class="px-3 py-2 rounded-lg text-xs font-medium bg-[var(--secondary)] border border-[var(--border)]">🔄 清空重做</button>
+      </div>
+    </div>
+
+    <div id="scoreReport" style="display:none" class="bg-[var(--card)] border-2 border-[var(--primary)] rounded-xl p-5 shadow-sm space-y-2"></div>
+
+    <!-- Partie I: Listening -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm space-y-4">
+      <div class="border-b border-[var(--border)] pb-2 flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-bold">🎧 Partie I · 听力理解与听写 (Compréhension orale &amp; Dictée)</h3>
+          <p class="text-xs text-[var(--muted-foreground)]">对应邮件考纲：L’alphabet + Les nombres et les chiffres + Téléphone &amp; E-mail（共 5.0 分）</p>
+        </div>
+        <span class="text-xs font-bold text-[var(--muted-foreground)]" id="pt1Score">5.0 pts</span>
+      </div>
+
+      <div>
+        <h4 class="text-xs font-bold mb-2">Exercice 1 · 字母与姓氏拼写听写 (Épelez les mots · 4 × 0.5 = 2.0 pts)</h4>
+        <div id="ex1Box" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+
+      <div class="pt-2 border-t border-[var(--border)]">
+        <h4 class="text-xs font-bold mb-2">Exercice 2 · 数字、年龄、法国电话与邮箱盲听 (6 × 0.5 = 3.0 pts)</h4>
+        <div id="ex2Box" class="space-y-2.5"></div>
+      </div>
+    </div>
+
+    <!-- Partie II: Vocab, Gender & Verbs -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm space-y-4">
+      <div class="border-b border-[var(--border)] pb-2 flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-bold">✍️ Partie II · 数字拼写、阴阳性与指定 6 大动词变位 (9.0 分)</h3>
+          <p class="text-xs text-[var(--muted-foreground)]">对应邮件考纲：Nombres en lettres + Masculin/Féminin + Conjugaison (être, avoir, parler, travailler, habiter, étudier)</p>
+        </div>
+        <span class="text-xs font-bold text-[var(--muted-foreground)]" id="pt2Score">9.0 pts</span>
+      </div>
+
+      <div>
+        <h4 class="text-xs font-bold mb-2">Exercice 3 · 用法语字母拼写下列数字 (Écrivez les nombres en lettres · 5 × 0.5 = 2.5 pts)</h4>
+        <div id="ex3Box" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+      </div>
+
+      <div class="pt-2 border-t border-[var(--border)]">
+        <h4 class="text-xs font-bold mb-2">Exercice 4 · 姓/名区分与国籍职业阴阳性转换 (5 × 0.5 = 2.5 pts)</h4>
+        <div id="ex4Box" class="space-y-2"></div>
+      </div>
+
+      <div class="pt-2 border-t border-[var(--border)]">
+        <h4 class="text-xs font-bold mb-2">Exercice 5 · 考纲指定动词变位填空（含短文完形与否定变位 · 8 × 0.5 = 4.0 pts）</h4>
+        <div id="ex5Box" class="space-y-2.5"></div>
+      </div>
+    </div>
+
+    <!-- Partie III: Questions & Writing -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm space-y-4">
+      <div class="border-b border-[var(--border)] pb-2 flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-bold">💬 Partie III · 看回答写问句 &amp; 人物介绍短文写作 (6.0 分)</h3>
+          <p class="text-xs text-[var(--muted-foreground)]">对应邮件考纲：Poser des questions (9 项维度) + Répondre + Se présenter / Présenter une personne</p>
+        </div>
+        <span class="text-xs font-bold text-[var(--muted-foreground)]" id="pt3Score">6.0 pts</span>
+      </div>
+
+      <div>
+        <h4 class="text-xs font-bold mb-2">Exercice 6 · 根据回答写出法语问句（严格按括号指定的 tu 或 vous 提问 · 6 × 0.5 = 3.0 pts）</h4>
+        <div id="ex6Box" class="space-y-3"></div>
+      </div>
+
+      <div class="pt-3 border-t border-[var(--border)]">
+        <h4 class="text-xs font-bold mb-2">Exercice 7 · 介绍人物短文写作 (Présentez ces personnes · 6 个采分点 × 0.5 = 3.0 pts)</h4>
+        <div id="ex7Box" class="space-y-3"></div>
+      </div>
+    </div>
+
+    <!-- Oral Exam Simulator -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm space-y-3">
+      <div>
+        <h3 class="text-sm font-bold">🎤 11月17日周二口语统考模拟 · Évaluation Orale 6 大必考关卡</h3>
+        <p class="text-xs text-[var(--muted-foreground)]">涵盖：完整自我介绍 → 拼写姓与名 → 报电话邮箱 → 用 vous 向老师提问 → 用 tu 向同桌提问 → 抽卡介绍他人</p>
+      </div>
+      <div id="oralSimBox" class="space-y-2.5"></div>
+    </div>
+  </main>
+
+<script>
+const EXAMS = {"A": {"title": "A 卷 · 官方考纲全真模拟卷 (Évaluation 1 — Sujet A)", "subtitle": "严格对标《A réviser pour l’évaluation 1》+《exercices de révision》· 满分 20 分 · 建议用时 30 分钟", "ex1_spell": [{"id": "a1_1", "prompt": "1. 听姓氏拼读（男考官语音）：", "word": "MOREAU", "tts": "Monsieur Moreau. Ça s’écrit : ème, o, ère, euh, a, u.", "voice": "M", "hint": "注意 eau 组合", "fid": "e461e1b0fb2c"}, {"id": "a1_2", "prompt": "2. 听城市名拼读：", "word": "STRASBOURG", "tts": "J’habite à Strasbourg. esse, té, ère, a, esse, bé, o, u, ère, gé.", "voice": "F", "hint": "注意末尾 G (/ʒe/)", "fid": "670b81b09d48"}, {"id": "a1_3", "prompt": "3. 听名字拼读（区分 J 与 G）：", "word": "JULIEN", "tts": "Il s’appelle Julien. ji, u, elle, i, euh, ène.", "voice": "M", "hint": "首字母 /ʒi/ = J", "fid": "c22d0b3579c5"}, {"id": "a1_4", "prompt": "4. 听职业单词拼读：", "word": "ARCHITECTE", "tts": "a, ère, cé, ache, i, té, euh, cé, té, euh.", "voice": "F", "hint": "Séance 3 职业词表", "fid": "82f85df1aa51"}], "ex2_listen_num": [{"id": "a2_1", "label": "1. 听句子中的年龄（填阿拉伯数字）：", "ans": ["71"], "tts": "Mon grand-père a soixante et onze ans.", "transcript": "Mon grand-père a soixante‿et onze ans. (71)", "voice": "M", "fid": "64316e6d434f"}, {"id": "a2_2", "label": "2. 听数字报数（填阿拉伯数字）：", "ans": ["84"], "tts": "Numéro quatre-vingt-quatre.", "transcript": "Numéro quatre-vingt-quatre. (84)", "voice": "F", "fid": "6a10ebe41dc6"}, {"id": "a2_3", "label": "3. 听数字报数（区分 60 与 70）：", "ans": ["62"], "tts": "Numéro soixante-deux.", "transcript": "Numéro soixante-deux. (62)", "voice": "M", "fid": "e7d0f90a6cbc"}, {"id": "a2_4", "label": "4. 听数字报数（填阿拉伯数字）：", "ans": ["97"], "tts": "Quatre-vingt-dix-sept.", "transcript": "Quatre-vingt-dix-sept. (97)", "voice": "F", "fid": "e7cc23d2ee9e"}, {"id": "a2_5", "label": "5. 听法国电话号码（填 10 位数字，空格不限）：", "ans": ["0674911580"], "tts": "Mon numéro de téléphone, c’est le zéro six, soixante-quatorze, quatre-vingt-onze, quinze, quatre-vingts.", "transcript": "06 74 91 15 80", "voice": "M", "fid": "32f3a3c251d5"}, {"id": "a2_6", "label": "6. 听电子邮箱拼读（写出完整邮箱地址）：", "ans": ["lea_martin@rennes.fr"], "tts": "Mon adresse e-mail, c’est l, euh, a, tiret bas, m, a, ère, té, i, ène, arobase, rennes, point, effe, ère.", "transcript": "lea_martin@rennes.fr（tiret bas = _，arobase = @，point = .）", "voice": "F", "fid": "45e449236916"}], "ex3_num_letters": [{"num": "25", "ans": ["vingt-cinq"], "show": "vingt-cinq", "fid": "4ec006caa399"}, {"num": "31", "ans": ["trente et un", "trente-et-un"], "show": "trente et un（逢一加 et）", "fid": "b43bb861e60e"}, {"num": "71", "ans": ["soixante et onze", "soixante-et-onze"], "show": "soixante et onze（60 + 11，加 et）", "fid": "759c721bb417"}, {"num": "80", "ans": ["quatre-vingts"], "show": "quatre-vingts（单独 80 必加 -s！）", "fid": "8b7c1bbd179d"}, {"num": "97", "ans": ["quatre-vingt-dix-sept"], "show": "quatre-vingt-dix-sept（81–99 中 vingt 无 s）", "fid": "904c0b2a2a45"}], "ex4_gender": [{"dir": "阳性 → 阴性", "given": "canadien", "ans": ["canadienne"], "full": "Il est canadien. Elle est canadienne.", "note": "-ien → -ienne", "fid": "79a56c931a6b"}, {"dir": "阴性 → 阳性", "given": "serveuse", "ans": ["serveur"], "full": "Il est serveur. Elle est serveuse.", "note": "-eur ↔ -euse", "fid": "07f73f564d02"}, {"dir": "阳性 → 阴性", "given": "cuisinier", "ans": ["cuisinière", "cuisiniere"], "full": "Il est cuisinier. Elle est cuisinière.", "note": "-ier → -ière（注意重音符 è！）", "fid": "686c7d5f7883"}, {"dir": "阳性 → 阴性", "given": "peintre", "ans": ["peintre"], "full": "Il est peintre. Elle est peintre.", "note": "原词以 -e 结尾，阴阳同形！", "fid": "94d5bbf2449c"}, {"dir": "阳性 → 阴性", "given": "avocat", "ans": ["avocate"], "full": "Il est avocat. Elle est avocate.", "note": "+e（/t/ 音复活）", "fid": "f7ae4028b15e"}], "ex5_verbs": [{"q": "1. Vous ______ français ou belge ? (être · 肯定)", "ans": ["êtes", "etes"], "full": "Vous êtes français ou belge ?", "note": "vous‿êtes (/z/ 联诵)", "fid": "beae256c84a4"}, {"q": "2. Quel âge ______-tu ? (avoir · 肯定)", "ans": ["as"], "full": "Quel âge as-tu ?", "note": "tu as → as-tu", "fid": "cfbd98b55fe6"}, {"q": "3. Nous ______ le français à Rennes. (étudier · 肯定)", "ans": ["étudions", "etudions"], "full": "Nous étudions le français à Rennes.", "note": "词干 étudi- 保留 i + ons", "fid": "1fd43f4333e4"}, {"q": "4. Nous ______ Paul et Léa. (s’appeler · 肯定，填反身代词+动词)", "ans": ["nous appelons"], "full": "Nous nous appelons Paul et Léa.", "note": "双 nous + 单 l (appelons)", "fid": "20a98316e956"}, {"q": "5. Elles ______ la télévision le soir. (regarder · 肯定)", "ans": ["regardent"], "full": "Elles regardent la télévision le soir.", "note": "复数词尾 -ent 绝不能漏（勿犯讲义笔误！）", "fid": "440782c5f3fa"}, {"q": "6. Je ______ le dimanche. (travailler · 改为否定形式！)", "ans": ["ne travaille pas"], "full": "Je ne travaille pas le dimanche.", "note": "ne + 变位动词 + pas", "fid": "f7abf035c4a9"}, {"q": "7. Ils ______ à Paris. (habiter · 改为否定形式！)", "ans": ["n'habitent pas"], "full": "Ils n’habitent pas à Paris.", "note": "哑音 h 前 ne 省音为 n’ + habitent + pas", "fid": "2c4c21880edd"}, {"q": "8. Je ______ téléphone français. (把 J’ai un téléphone 改为否定，填 n’ai pas…)", "ans": ["n'ai pas de"], "full": "Je n’ai pas de téléphone français.", "note": "avoir 否定后 un 变成 de！", "fid": "b8eeac953ebe"}], "ex6_questions": [{"cue": "回答：Je m’appelle Nicolas Dubois. （请用 vous 礼貌提问）", "ans": ["comment vous appelez-vous", "comment vous appelez vous", "vous vous appelez comment", "comment est-ce que vous vous appelez"], "model": "Comment vous appelez-vous ?", "note": "注意双个 vous 或倒装连字符", "fid": "d93174bdc37a"}, {"cue": "回答：J’ai vingt-cinq ans. （请用 tu 熟人提问）", "ans": ["quel âge as-tu", "quel age as-tu", "quel âge as tu", "tu as quel âge", "tu as quel age", "quel âge tu as"], "model": "Quel âge as-tu ?", "note": "Tu as quel âge ? / Quel âge as-tu ? 均满分", "fid": "c0983f0768f9"}, {"cue": "回答：Je suis médecin. （请用 vous 礼貌提问）", "ans": ["quelle est votre profession", "qu'est-ce que vous faites dans la vie", "vous faites quoi dans la vie"], "model": "Qu’est-ce que vous faites dans la vie ?", "note": "Quelle est votre profession ? 同样满分", "fid": "471732651701"}, {"cue": "回答：Je suis canadienne. （请用 tu 熟人提问）", "ans": ["quelle est ta nationalité", "quelle est ta nationalite", "tu es de quelle nationalité"], "model": "Quelle est ta nationalité ?", "note": "nationalité 阴性，用 Quelle + ta", "fid": "d109622b4821"}, {"cue": "回答：J’aime le cinéma et le théâtre. （请用 vous 提问喜好 · exercices de révision 原题）", "ans": ["quelles activités est-ce que vous aimez", "quelles activites est-ce que vous aimez", "quelles activités vous aimez", "qu'est-ce que vous aimez", "qu'est-ce que vous aimez faire", "vous aimez quelles activités"], "model": "Quelles activités est-ce que vous aimez ?", "note": "源自 Séance 7 复习题标准问法", "fid": "39fa0d42c551"}, {"cue": "回答：Mon adresse e-mail, c’est nicolas@lyon.fr. （请用 tu 熟人提问）", "ans": ["quelle est ton adresse e-mail", "quelle est ton adresse email", "quelle est ton adresse mail"], "model": "Quelle est ton adresse e-mail ?", "note": "切记用阴性 Quelle + 借形 ton adresse！", "fid": "8cea2c59be70"}], "ex7_writing": {"cardTitle": "人物信息卡：Lucas Martin（请用 6–7 句完整法语介绍他，模仿 Séance 7 Anne Petit 题型）", "bullets": ["Nom et prénom : Lucas Martin", "Âge : 29 ans", "Ville : Bruxelles", "Nationalité : belge (男性)", "Profession : journaliste", "Langues : français, anglais, espagnol", "Goûts : adore la musique et le vélo (+) / n’aime pas le football (-)"], "model": "Il s’appelle Lucas Martin. Il a vingt-neuf ans. Il habite à Bruxelles. Il est belge et il est journaliste. Il parle français, anglais et espagnol. Il adore la musique et le vélo, mais il n’aime pas le football.", "checks": [{"label": "姓名 (Il s’appelle Lucas…)", "regex": "il\\s+s['’]appelle\\s+lucas"}, {"label": "年龄用 avoir (Il a 29 / vingt-neuf ans)", "regex": "il\\s+a\\s+(29|vingt[-\\s]neuf)\\s+ans"}, {"label": "居住城市 (Il habite à Bruxelles)", "regex": "habite\\s+[àa]\\s+bruxelles"}, {"label": "国籍与职业不加冠词 (Il est belge / journaliste)", "regex": "est\\s+belge.*journaliste|est\\s+journaliste.*belge"}, {"label": "语言小写 (parle français…)", "regex": "parle\\s+fran[çc]ais"}, {"label": "喜好肯定+否定 (adore… n’aime pas…)", "regex": "(adore|aime).*n['’]aime\\s+pas"}], "fid": "0e0a7c3595d9"}, "oral_sim": [{"q": "Bonjour ! Comment allez-vous aujourd’hui ?", "cn": "您好！今天好吗？", "sample": "Bonjour Monsieur ! Je vais très bien, merci. Et vous ?", "q_fid": "9fe45bd2f814", "s_fid": "232f2658778c"}, {"q": "Comment vous appelez-vous ? Vous pouvez épeler votre prénom, s’il vous plaît ?", "cn": "您叫什么名字？能拼写一下您的名字吗？", "sample": "Je m’appelle Jinlong. Ça s’écrit : J, I, N, L, O, N, G.", "q_fid": "6a6c8ae9af1a", "s_fid": "2aa960e6552e"}, {"q": "Quelle est votre nationalité et vous habitez où ?", "cn": "您的国籍是什么？住在哪里？", "sample": "Je suis chinois et j’habite à Rennes.", "q_fid": "d462f587c836", "s_fid": "cf337ec11d47"}, {"q": "Qu’est-ce que vous faites dans la vie ?", "cn": "您是做什么工作的？", "sample": "Je suis doctorant à CentraleSupélec.", "q_fid": "471732651701", "s_fid": "2b524c7bf74d"}, {"q": "Quelles langues vous parlez ?", "cn": "您会说哪些语言？", "sample": "Je parle chinois et anglais, et j’étudie le français.", "q_fid": "7f5c62ce2cec", "s_fid": "465571ad4482"}, {"q": "Quelles activités est-ce que vous aimez faire le week-end ?", "cn": "周末您喜欢做什么活动？", "sample": "Le week-end, j’aime la photographie et la randonnée, mais je n’aime pas rester à la maison.", "q_fid": "50bcee93bd8d", "s_fid": "c6533ba019ac"}]}, "B": {"title": "B 卷 · 易错陷阱强化冲刺卷 (Évaluation 1 — Sujet B)", "subtitle": "专攻拼写细节、70/80/90 数字盲区、阴阳性不规则词与否定变位 · 满分 20 分", "ex1_spell": [{"id": "b1_1", "prompt": "1. 听姓氏拼读（注意 Y = i grec）：", "word": "LEROY", "tts": "Madame Leroy. Ça s’écrit : elle, euh, ère, o, i grec.", "voice": "F", "hint": "Séance 6 拼读原词", "fid": "bda5277123f3"}, {"id": "b1_2", "prompt": "2. 听姓氏拼读（区分 J 与 D）：", "word": "DUJARDIN", "tts": "Monsieur Dujardin. dé, u, ji, a, ère, dé, i, ène.", "voice": "M", "hint": "Séance 6 拼读原词", "fid": "50f907b5a05a"}, {"id": "b1_3", "prompt": "3. 听名字拼读（注意 CH 与 PH）：", "word": "CHRISTOPHE", "tts": "Il s’appelle Christophe. cé, ache, ère, i, esse, té, o, pé, ache, euh.", "voice": "F", "hint": "Séance 6 拼读原词", "fid": "73d5a3308295"}, {"id": "b1_4", "prompt": "4. 听月份拼读（注意双 L）：", "word": "JUILLET", "tts": "ji, u, i, elle, elle, euh, té.", "voice": "M", "hint": "7 月 (Séance 2 原词)", "fid": "7a08fc2ddf53"}], "ex2_listen_num": [{"id": "b2_1", "label": "1. 听数字报数（区分 14 与 40）：", "ans": ["14"], "tts": "Numéro quatorze.", "transcript": "Numéro quatorze. (14)", "voice": "F", "fid": "7190e20efb88"}, {"id": "b2_2", "label": "2. 听数字报数（区分 70 与 90）：", "ans": ["91"], "tts": "Quatre-vingt-onze.", "transcript": "Quatre-vingt-onze. (91)", "voice": "M", "fid": "ad35590929cd"}, {"id": "b2_3", "label": "3. 听句子中的年龄（填阿拉伯数字）：", "ans": ["79"], "tts": "Elle a soixante-dix-neuf ans.", "transcript": "Elle‿a soixante-dix-neuf‿ans. (79)", "voice": "F", "fid": "ad34a3710ab4"}, {"id": "b2_4", "label": "4. 听数字报数（填阿拉伯数字）：", "ans": ["80"], "tts": "Numéro quatre-vingts.", "transcript": "Numéro quatre-vingts. (80)", "voice": "M", "fid": "9d43c60448d0"}, {"id": "b2_5", "label": "5. 听法国电话号码（填 10 位数字）：", "ans": ["0782166399"], "tts": "Mon numéro, c’est le zéro sept, quatre-vingt-deux, seize, soixante-trois, quatre-vingt-dix-neuf.", "transcript": "07 82 16 63 99", "voice": "F", "fid": "57a078ebec92"}, {"id": "b2_6", "label": "6. 听电子邮箱拼读（写出完整邮箱）：", "ans": ["hugo-petit@lyon.fr"], "tts": "Mon adresse e-mail, c’est ache, u, gé, o, tiret, pé, euh, té, i, té, arobase, lyon, point, effe, ère.", "transcript": "hugo-petit@lyon.fr（tiret = -，arobase = @，point = .）", "voice": "M", "fid": "d02396d6ea62"}], "ex3_num_letters": [{"num": "16", "ans": ["seize"], "show": "seize", "fid": "6ee4d7edc54f"}, {"num": "49", "ans": ["quarante-neuf"], "show": "quarante-neuf（Séance 7 原题）", "fid": "17391d518a54"}, {"num": "61", "ans": ["soixante et un", "soixante-et-un"], "show": "soixante et un（逢一加 et）", "fid": "3b771b5eb54b"}, {"num": "82", "ans": ["quatre-vingt-deux"], "show": "quatre-vingt-deux（vingt 去 s！）", "fid": "a6f05457ae02"}, {"num": "90", "ans": ["quatre-vingt-dix"], "show": "quatre-vingt-dix（4 × 20 + 10）", "fid": "7842b5cfee19"}], "ex4_gender": [{"dir": "阳性 → 阴性", "given": "vietnamien", "ans": ["vietnamienne"], "full": "Il est vietnamien. Elle est vietnamienne.", "note": "-ien → -ienne", "fid": "ccdcd1fbc5cf"}, {"dir": "阴性 → 阳性", "given": "portugaise", "ans": ["portugais"], "full": "Il est portugais. Elle est portugaise.", "note": "-ais ↔ -aise", "fid": "40495bb71f61"}, {"dir": "阳性 → 阴性", "given": "écrivain", "ans": ["écrivaine", "ecrivaine"], "full": "Il est écrivain. Elle est écrivaine.", "note": "+e (Séance 3 职业词)", "fid": "fe54b0ddeb06"}, {"dir": "阳性 → 阴性", "given": "médecin", "ans": ["médecin", "medecin"], "full": "Il est médecin. Elle est médecin.", "note": "阴阳同形！", "fid": "413d49ca799b"}, {"dir": "阴性 → 阳性", "given": "musicienne", "ans": ["musicien"], "full": "Il est musicien. Elle est musicienne.", "note": "-ien ↔ -ienne", "fid": "4faaff6a9b16"}], "ex5_verbs": [{"q": "1. Nous ______ étudiants à Rennes 2. (être · 肯定)", "ans": ["sommes"], "full": "Nous sommes étudiants à Rennes 2.", "note": "nous sommes", "fid": "ae0855e489e1"}, {"q": "2. Ils ______ vingt-deux ans. (avoir · 肯定)", "ans": ["ont"], "full": "Ils ont vingt-deux ans.", "note": "ils‿ont (/z/ 联诵，区分 sont！)", "fid": "3ad9594b5f19"}, {"q": "3. Quelles langues ______-vous ? (parler · 肯定)", "ans": ["parlez"], "full": "Quelles langues parlez-vous ?", "note": "vous → -ez", "fid": "d3cba5aeceae"}, {"q": "4. Comment tu ______ ? (s’appeler · 肯定，填反身代词+动词)", "ans": ["t'appelles"], "full": "Comment tu t’appelles ?", "note": "tu t’appelles（双 l + es）", "fid": "726088c90dde"}, {"q": "5. Ils ______ dans une banque. (travailler · 肯定)", "ans": ["travaillent"], "full": "Ils travaillent dans une banque.", "note": "词尾 -ent 必写", "fid": "707db3325eca"}, {"q": "6. Nous ______ le samedi. (étudier · 改为否定形式！)", "ans": ["n'étudions pas", "n'etudions pas"], "full": "Nous n’étudions pas le samedi.", "note": "元音 é 前省音 n’étudions pas", "fid": "f7a4f0df8db0"}, {"q": "7. Ce ______ un ordinateur. (把 C’est un ordinateur 改为否定)", "ans": ["n'est pas"], "full": "Ce n’est pas un ordinateur.", "note": "c’est → ce n’est pas（保留 un！）", "fid": "bd5ec4185f12"}, {"q": "8. Elle ______ le football. (aimer · 改为否定形式！)", "ans": ["n'aime pas"], "full": "Elle n’aime pas le football.", "note": "元音前 n’aime pas（保留定冠词 le！）", "fid": "1c8673dc8331"}], "ex6_questions": [{"cue": "回答：Ça va très bien, merci ! （请用 vous 礼貌提问）", "ans": ["comment allez-vous", "comment allez vous", "vous allez bien"], "model": "Comment allez-vous ?", "note": "注意联诵 Comment‿allez-vous", "fid": "29a27ce40bf4"}, {"cue": "回答：J’habite à Toulouse. （请用 tu 熟人提问）", "ans": ["tu habites où", "tu habites ou", "où habites-tu", "ou habites-tu", "où tu habites"], "model": "Tu habites où ?", "note": "Tu habites où ? / Où habites-tu ? 均满分", "fid": "48506baf7fdf"}, {"cue": "回答：Je parle chinois et anglais. （请用 vous 礼貌提问）", "ans": ["quelles langues vous parlez", "vous parlez quelles langues", "quelles langues parlez-vous", "quelles langues est-ce que vous parlez"], "model": "Quelles langues vous parlez ?", "note": "考纲原句：Quelles langues vous parlez ?", "fid": "7f5c62ce2cec"}, {"cue": "回答：Mon numéro de téléphone, c’est le 06 82 15 65 98. （请用 vous 礼貌提问）", "ans": ["quel est votre numéro de téléphone", "quel est votre numero de telephone"], "model": "Quel est votre numéro de téléphone ?", "note": "numéro 阳性，用 Quel + votre", "fid": "003b7aae837d"}, {"cue": "回答：Je suis architecte. （请用 tu 熟人提问）", "ans": ["qu'est-ce que tu fais dans la vie", "tu fais quoi dans la vie", "quelle est ta profession"], "model": "Qu’est-ce que tu fais dans la vie ?", "note": "三种问法均满分", "fid": "dea0415e2490"}, {"cue": "回答：J’ai trente ans. （请用 vous 礼貌提问）", "ans": ["quel âge avez-vous", "quel age avez-vous", "quel âge avez vous", "vous avez quel âge", "vous avez quel age"], "model": "Quel âge avez-vous ?", "note": "考纲原句：Quel‿âge avez-vous ?", "fid": "d182132924a8"}], "ex7_writing": {"cardTitle": "人物信息卡：Clara Rossi（女性人物 · 注意国籍与职业全部变阴性！）", "bullets": ["Nom et prénom : Clara Rossi", "Âge : 23 ans", "Ville : Rome", "Nationalité : italienne (女性！)", "Profession : étudiante (女性！)", "Langues : italien, français", "Goûts : adore le cinéma et la photographie (+) / n’aime pas la télévision (-)"], "model": "Elle s’appelle Clara Rossi. Elle a vingt-trois ans. Elle habite à Rome. Elle est italienne et elle est étudiante. Elle parle italien et français. Elle adore le cinéma et la photographie, mais elle n’aime pas la télévision.", "checks": [{"label": "姓名 (Elle s’appelle Clara…)", "regex": "elle\\s+s['’]appelle\\s+clara"}, {"label": "年龄用 avoir (Elle a 23 / vingt-trois ans)", "regex": "elle\\s+a\\s+(23|vingt[-\\s]trois)\\s+ans"}, {"label": "居住城市 (Elle habite à Rome)", "regex": "habite\\s+[àa]\\s+rome"}, {"label": "阴性国籍与职业 (italienne + étudiante)", "regex": "italienne.*étudiante|italienne.*etudiante|étudiante.*italienne"}, {"label": "语言表达 (parle italien…)", "regex": "parle\\s+italien"}, {"label": "喜好肯定+否定 (adore… n’aime pas…)", "regex": "(adore|aime).*n['’]aime\\s+pas"}], "fid": "1194fcaa936a"}, "oral_sim": [{"q": "Salut ! Ça va ?", "cn": "嗨！最近怎么样？（注意同伴用 tu 提问）", "sample": "Salut ! Ça va très bien, merci. Et toi ?", "q_fid": "92f93072b207", "s_fid": "d52fee6f5daa"}, {"q": "Tu t’appelles comment ?", "cn": "你叫什么名字？", "sample": "Je m’appelle Jinlong.", "q_fid": "3d8de331a79c", "s_fid": "7cf61d4fe6ff"}, {"q": "Tu as quel âge et quelle est ta nationalité ?", "cn": "你多大了？国籍是什么？", "sample": "J’ai vingt-cinq ans et je suis chinois.", "q_fid": "5aff7394d3f2", "s_fid": "5147fece48e4"}, {"q": "Tu fais quoi dans la vie ?", "cn": "你是做什么的？", "sample": "Je suis doctorant à Rennes.", "q_fid": "c796fc1c7a2f", "s_fid": "6dd9114c94e5"}, {"q": "Quel est ton numéro de téléphone et quelle est ton adresse e-mail ?", "cn": "你的电话号码和邮箱是什么？", "sample": "Mon numéro, c’est le 06 82 15 65 98, et mon adresse e-mail, c’est jinlong@univ-rennes2.fr.", "q_fid": "0b187a8d7431", "s_fid": "1c1af8d264c4"}, {"q": "Ce week-end, je voudrais aller au cinéma. Tu voudrais venir avec moi ?", "cn": "这周末我想去看电影，你想和我一起去吗？", "sample": "Oui, avec plaisir ! J’adore le cinéma.", "q_fid": "b7ef85f7d9a3", "s_fid": "41aa7cddff4b"}]}, "C": {"title": "C 卷 · 11月12日周四笔试 1小时押题统考卷 (Évaluation Écrite — 12 novembre)", "subtitle": "完全覆盖 Margot Ziaja 老师邮件 9 大考点 + 第 7、8 次课隐藏原题（姓/名区分、Paul日常短文、双人复数介绍）· 满分 20 分 · 限时 60 分钟", "ex1_spell": [{"id": "c1_1", "prompt": "1. 听联系人姓氏拼读（Séance 7 联系卡原题）：", "word": "DIOUF", "tts": "Nom du contact : Diouf. Ça s’écrit : dé, i, o, u, effe.", "voice": "M", "hint": "D-I-O-U-F", "fid": "e442c6de7c3e"}, {"id": "c1_2", "prompt": "2. 听联系人姓氏拼读（Séance 7 原题）：", "word": "LEBAS", "tts": "Je m’appelle Romain Lebas. Lebas, ça s’écrit : elle, euh, bé, a, esse.", "voice": "F", "hint": "L-E-B-A-S", "fid": "e665ce260c40"}, {"id": "c1_3", "prompt": "3. 听易混姓氏拼读（注意末尾是 T 还是 D！）：", "word": "DUPOND", "tts": "Madame Maria Dupond. Ça s’écrit : dé, u, pé, o, ène, dé.", "voice": "M", "hint": "听清末尾 dé = D", "fid": "b83f63bd985e"}, {"id": "c1_4", "prompt": "4. 听国家/国籍相关词拼读（Séance 6 原题）：", "word": "BELGIQUE", "tts": "bé, euh, elle, gé, i, ku, u, euh.", "voice": "F", "hint": "B-E-L-G-I-Q-U-E", "fid": "3dc967fcdd0e"}], "ex2_listen_num": [{"id": "c2_1", "label": "1. 听句子中的年龄（注意 neuf ans 连读变 v！）：", "ans": ["19"], "tts": "Sébastien a dix-neuf ans.", "transcript": "Sébastien a dix-neuf‿ans (/diz.nœ.vɑ̃/). (19)", "voice": "M", "fid": "218077046da7"}, {"id": "c2_2", "label": "2. 听句子选择正确数字（区分 6 与 16 · Séance 7 原题）：", "ans": ["16"], "tts": "Il est seize heures.", "transcript": "Il est seize heures. (16)", "voice": "F", "fid": "aac078891eb6"}, {"id": "c2_3", "label": "3. 听优惠百分比（区分 25 与 35 · Séance 7 原题）：", "ans": ["35"], "tts": "Il y a trente-cinq pour cent de réduction.", "transcript": "Il y a 35 % de réduction. (35)", "voice": "M", "fid": "f2fcd57a46f9"}, {"id": "c2_4", "label": "4. 听数字报数（区分 63 与 73 · Séance 7 原题）：", "ans": ["63"], "tts": "Numéro soixante-trois.", "transcript": "Numéro soixante-trois. (63)", "voice": "F", "fid": "119f6fdb754b"}, {"id": "c2_5", "label": "5. 听法国电话号码（Séance 7 Bilan 原题号码！）：", "ans": ["0679726328"], "tts": "Mon numéro de téléphone, c’est le zéro six, soixante-dix-neuf, soixante-douze, soixante-trois, vingt-huit.", "transcript": "06 79 72 63 28（注意 79 与 72！）", "voice": "F", "fid": "cd9c458e6023"}, {"id": "c2_6", "label": "6. 听电子邮箱拼读（写出完整邮箱）：", "ans": ["sophie_90@hotmail.fr"], "tts": "Mon adresse e-mail, c’est esse, o, pé, ache, i, euh, tiret bas, quatre-vingt-dix, arobase, hotmail, point, effe, ère.", "transcript": "sophie_90@hotmail.fr", "voice": "M", "fid": "fdbd35208e4d"}], "ex3_num_letters": [{"num": "14", "ans": ["quatorze"], "show": "quatorze（Séance 7 复习原题）", "fid": "392e7e93e349"}, {"num": "34", "ans": ["trente-quatre"], "show": "trente-quatre（Séance 7 原题）", "fid": "13f501696916"}, {"num": "50", "ans": ["cinquante"], "show": "cinquante（注意 qu，不是 c！）", "fid": "ff2525d8331d"}, {"num": "70", "ans": ["soixante-dix"], "show": "soixante-dix（60 + 10）", "fid": "bbf745affb0c"}, {"num": "99", "ans": ["quatre-vingt-dix-neuf"], "show": "quatre-vingt-dix-neuf（4 × 20 + 19）", "fid": "e2f89d45d860"}], "ex4_gender": [{"dir": "名 vs 姓 填空", "given": "Romain LEBAS : Lebas est mon nom, Romain est mon ______", "ans": ["prénom", "prenom"], "full": "Lebas, c’est mon nom de famille et Romain, c’est mon prénom.", "note": "Séance 7 原题：nom=姓，prénom=名", "fid": "68188228415b"}, {"dir": "阳性 → 阴性", "given": "chinois", "ans": ["chinoise"], "full": "Il est chinois. Elle est chinoise.", "note": "-ois → -oise", "fid": "bfcfbd3e3b4f"}, {"dir": "阳性 → 阴性", "given": "américain", "ans": ["américaine", "americaine"], "full": "Il est américain. Elle est américaine.", "note": "-ain → -aine", "fid": "4883571b7df5"}, {"dir": "阳性 → 阴性", "given": "étudiant", "ans": ["étudiante", "etudiante"], "full": "Il est étudiant. Elle est étudiante.", "note": "+e (/t/ 音复活)", "fid": "82aab684d114"}, {"dir": "阴性 → 阳性", "given": "journaliste", "ans": ["journaliste"], "full": "Il est journaliste. Elle est journaliste.", "note": "-e 结尾，阴阳同形！", "fid": "721c47c3b407"}], "ex5_verbs": [{"q": "1. [Paul 日常短文 · Séance 8 原题] J’______ à Paris dans un appartement. (habiter)", "ans": ["habite"], "full": "J’habite à Paris dans un appartement.", "note": "J’habite（省音）", "fid": "9c9030524625"}, {"q": "2. [Paul 日常短文] Je ______ dans une entreprise française. (travailler)", "ans": ["travaille"], "full": "Je travaille dans une entreprise française.", "note": "Je → -e", "fid": "7ad1228972e1"}, {"q": "3. [Paul 日常短文] Vous ______ anglais et français au bureau ? (parler)", "ans": ["parlez"], "full": "Vous parlez anglais et français au bureau ?", "note": "Vous → -ez", "fid": "2903a9acf6db"}, {"q": "4. [Paul 日常短文] Nous ______ le français avec un professeur. (étudier)", "ans": ["étudions", "etudions"], "full": "Nous étudions le français avec un professeur.", "note": "Nous‿étudions（保留 i + ons）", "fid": "5f3b818da7b4"}, {"q": "5. Mei et Liam ______ trente-cinq et quarante ans. (avoir · 复数)", "ans": ["ont"], "full": "Mei et Liam ont trente-cinq et quarante ans.", "note": "复数年龄用 ont（勿写 sont！）", "fid": "253c143703a0"}, {"q": "6. Mei et Liam ______ boulangers à Pékin. (être · 复数)", "ans": ["sont"], "full": "Mei et Liam sont boulangers à Pékin.", "note": "复数职业用 sont", "fid": "403d2dd62d4f"}, {"q": "7. Пол (Paul) ______ au bureau le lundi. (être · 改为否定形式！Séance 3 原题)", "ans": ["n'est pas"], "full": "Paul n’est pas au bureau le lundi.", "note": "Il n’est pas…", "fid": "5f47e0139627"}, {"q": "8. Vous ______ en vacances ? (être · 改为否定形式！Séance 3 原题)", "ans": ["n'êtes pas", "n'etes pas"], "full": "Vous n’êtes pas en vacances ?", "note": "元音前省音：Vous n’êtes pas", "fid": "299834336b8b"}], "ex6_questions": [{"cue": "回答：Oui, ça va très bien, merci ! （请用 tu 熟人方式问候近况）", "ans": ["comment ça va", "comment ca va", "ça va", "ca va", "tu vas bien"], "model": "Comment ça va ?", "note": "考纲原句：Ça va ? / Comment ça va ?", "fid": "f16235083811"}, {"cue": "回答：Je m’appelle Babacar Diouf. （请用 tu 熟人方式提问姓名）", "ans": ["tu t'appelles comment", "comment tu t'appelles", "comment t'appelles-tu", "comment t'appelles tu"], "model": "Tu t’appelles comment ?", "note": "考纲原句：Tu t’appelles comment ?", "fid": "3d8de331a79c"}, {"cue": "回答：J’habite à Rennes, en centre-ville. （请用 vous 礼貌方式提问住址）", "ans": ["vous habitez où", "vous habitez ou", "où habitez-vous", "ou habitez-vous", "quelle est votre adresse"], "model": "Vous habitez où ?", "note": "Vous habitez où ? / Quelle est votre adresse ? 均满分", "fid": "5d462ff311c2"}, {"cue": "回答：Je suis chinois. （请用 vous 礼貌方式提问国籍）", "ans": ["quelle est votre nationalité", "quelle est votre nationalite"], "model": "Quelle est votre nationalité ?", "note": "考纲原句：Quelle est votre nationalité ?", "fid": "9e349d9adbbd"}, {"cue": "回答：Je parle français, chinois et anglais. （请用 tu 熟人方式提问语言）", "ans": ["quelles langues tu parles", "tu parles quelles langues", "quelles langues parles-tu", "quelles langues est-ce que tu parles"], "model": "Quelles langues tu parles ?", "note": "考纲原句：Quelles langues tu parles ?", "fid": "31e937cf23c1"}, {"cue": "回答：Mon adresse e-mail, c’est babacar@rennes.fr. （请用 vous 礼貌方式提问邮箱）", "ans": ["quelle est votre adresse e-mail", "quelle est votre adresse email", "quelle est votre adresse mail"], "model": "Quelle est votre adresse e-mail ?", "note": "考纲原句：Quelle‿est votre‿adresse e-mail ?", "fid": "c587a3707c29"}], "ex7_writing": {"cardTitle": "人物信息卡：Mei et Liam FANG（Séance 7 Bilan 原题改编 · 双人复数介绍挑战！注意主语用 Ils！）", "bullets": ["Nom : FANG · Prénoms : Mei et Liam (两个人，用复数 Ils！)", "Âge : 35 et 40 ans (用 avoir 的复数变位 ont！)", "Ville : Pékin (用 habiter 复数变位 habitent à…)", "Nationalité : chinois (阳性复数仍为 chinois)", "Profession : étudiants / professeurs (可写 Ils sont étudiants 或 Ils travaillent à Pékin)", "Langues : chinois et anglais (用 parler 复数变位 parlent)", "Goûts : aiment le sport (+) / n’aiment pas la télévision (-)"], "model": "Ils s’appellent Mei et Liam Fang. Ils ont trente-cinq et quarante ans. Ils sont chinois et ils habitent à Pékin. Ils sont étudiants. Ils parlent chinois et anglais. Ils aiment le sport, mais ils n’aiment pas la télévision.", "checks": [{"label": "复数姓名 (Ils s’appellent Mei et Liam…)", "regex": "ils\\s+s['’]appellent"}, {"label": "复数年龄用 ont (Ils ont 35… ans)", "regex": "ils\\s+ont\\s+(35|trente)"}, {"label": "复数居住 (Ils habitent à Pékin)", "regex": "ils\\s+habitent\\s+[àa]\\s+p[ée]kin"}, {"label": "复数国籍/身份 (Ils sont chinois…)", "regex": "ils\\s+sont\\s+chinois"}, {"label": "复数语言 (Ils parlent chinois…)", "regex": "ils\\s+parlent"}, {"label": "复数喜好肯定+否定 (aiment… n’aiment pas…)", "regex": "aiment.*n['’]aiment\\s+pas"}], "fid": "87075e3b6d8a"}, "oral_sim": [{"q": "Bonjour ! Présentez-vous en quelques phrases, s’il vous plaît.", "cn": "【11月17日口语必考第1关】您好！请用几句话做个完整的自我介绍。", "sample": "Bonjour Madame ! Je m’appelle Jinlong. J’ai vingt-cinq ans et je suis chinois. J’habite à Rennes. Je suis doctorant à CentraleSupélec. Je parle chinois et anglais, et j’étudie le français. Le week-end, j’aime la photographie et la randonnée.", "q_fid": "1760d251d2f4", "s_fid": "2770d0895be3"}, {"q": "Merci ! Quel est votre nom de famille et comment ça s’écrit ?", "cn": "【必考第2关：区分 nom 与 prénom 并拼读】您的姓氏是什么？怎么拼写？", "sample": "Mon prénom est Jinlong, ça s’écrit J, I, N, L, O, N, G. Et mon nom de famille, ça s’écrit...", "q_fid": "518ad7fd7b66", "s_fid": "b63bc3c2a7b7"}, {"q": "Quel est votre numéro de téléphone et quelle est votre adresse e-mail ?", "cn": "【必考第3关：报电话与邮箱】您的电话号码和电子邮箱是什么？", "sample": "Mon numéro de téléphone, c’est le 06 82 15 65 98. Mon adresse e-mail, c’est jinlong@univ-rennes2.fr.", "q_fid": "bd3aebc29a5f", "s_fid": "819189a5974b"}, {"q": "Maintenant, posez-moi trois questions personnelles avec « vous » !", "cn": "【必考第4关：反向向老师/同伴提问（Poser des questions）】现在请用礼貌形式 vous 向我提三个问题！", "sample": "Madame, quelle est votre nationalité ? Vous habitez où à Rennes ? Et quelles activités est-ce que vous aimez faire le week-end ?", "q_fid": "33c7ca4e8c06", "s_fid": "5725f779339b"}, {"q": "Et avec « tu », posez trois questions à votre voisin ou voisine !", "cn": "【必考第5关：用熟人 tu 向同桌提问】现在请用 tu 向你的同桌提三个问题！", "sample": "Salut ! Tu t’appelles comment ? Tu as quel âge ? Tu fais quoi dans la vie ?", "q_fid": "39154466e890", "s_fid": "655b884b54f7"}, {"q": "Enfin, présentez cette personne : Alexandros Constantinou, 25 ans, grec, Athènes, étudiant.", "cn": "【必考第6关：看卡片口头介绍他人】最后请口头介绍这位人物：Alexandros，25岁，希腊人，住雅典，大学生。", "sample": "Il s’appelle Alexandros Constantinou. Il a vingt-cinq ans. Il est grec. Il habite à Athènes et il est étudiant.", "q_fid": "f6ce138d23c9", "s_fid": "6f5b4a0b4cf7"}]}};
+const SPRINT = {"agePron": [{"txt": "Il a un an.", "mark": "Il‿a un‿an (/œ̃.nɑ̃/)", "fid": "4a11997e0172"}, {"txt": "Il a deux ans.", "mark": "Il‿a deux‿ans (/dø.zɑ̃/)", "fid": "5289d7adc520"}, {"txt": "Il a trois ans.", "mark": "Il‿a trois‿ans (/tʁwa.zɑ̃/)", "fid": "8b8b3e5057ca"}, {"txt": "Il a quatre ans.", "mark": "Il‿a quatre‿ans (/ka.tʁɑ̃/)", "fid": "a7916d268e50"}, {"txt": "Il a cinq ans.", "mark": "Il‿a cinq‿ans (/sɛ̃.kɑ̃/)", "fid": "d384b856cd0d"}, {"txt": "Il a six ans.", "mark": "Il‿a six‿ans (/si.zɑ̃/)", "fid": "23530f8b6358"}, {"txt": "Il a sept ans.", "mark": "Il‿a sept‿ans (/sɛ.tɑ̃/)", "fid": "31b7f5f3878d"}, {"txt": "Il a huit ans.", "mark": "Il‿a huit‿ans (/ɥi.tɑ̃/)", "fid": "6f43c26890a7"}, {"txt": "Il a neuf ans.", "mark": "⭐ Il‿a neuf‿ans (/nœ.vɑ̃/ · f 变 v！)", "fid": "72a215fd4f99"}, {"txt": "Il a dix ans.", "mark": "Il‿a dix‿ans (/di.zɑ̃/)", "fid": "6dfb00fa900f"}], "nomPrenom": [{"txt": "Je m’appelle Romain Lebas. Lebas, c’est mon nom de famille et Romain, c’est mon prénom.", "cn": "Séance 7 原题：nom (de famille) = 姓；prénom = 名", "fid": "ef97f5e058fd"}, {"txt": "Il s’appelle Babacar Diouf. Son prénom est Babacar. Son nom est Diouf.", "cn": "Séance 7 联系卡：男性用 son prénom / son nom", "fid": "185bf5cff06f"}, {"txt": "Elle s’appelle Fatima El Ouamad. Son prénom est Fatima. Son nom est El Ouamad.", "cn": "注意：女性的“她的姓/名”同样用 son nom / son prénom（因为 nom 和 prénom 本身是阳性名词！）", "fid": "12eed9ccaa4e"}], "paulText": {"full": "J’habite à Paris. Je travaille dans une entreprise française. Je parle anglais et français au bureau. J’étudie le français avec un professeur. À midi, je mange un sandwich. Le soir, je regarde la télévision. Le samedi, je joue au tennis.", "cn": "Séance 8（10月15日）核心完形范文《Les activités de Paul》—— 把考纲要求的 habiter, travailler, parler, étudier 串联成了一篇满分日常自我介绍！", "fid": "95b4d6065b81"}, "bilanPersons": [{"title": "单数男性卡（Séance 7 Bilan）：Alexandros (25 ans · Grec · Athènes · Étudiant)", "txt": "Il s’appelle Alexandros Constantinou. Il a vingt-cinq ans. Il est grec. Il habite à Athènes. Il est étudiant.", "fid": "1130ba0e4467"}, {"title": "单数女性卡（Séance 7 Bilan）：Erika (30 ans · Hongroise · Budapest · Coiffeuse)", "txt": "Elle s’appelle Erika Kovacs. Elle a trente ans. Elle est hongroise. Elle habite à Budapest. Elle est coiffeuse.", "fid": "341c7788ad59"}, {"title": "双人复数卡（Séance 7 Bilan 压轴题）：Mei et Liam (35 et 40 ans · Chinois · Pékin · Boulangers)", "txt": "Ils s’appellent Mei et Liam Fang. Ils ont trente-cinq et quarante ans. Ils sont chinois. Ils habitent à Pékin. Ils sont boulangers.", "fid": "57b191a02b5e"}]};
+
+let curSet = 'C';
+let curAudio = null;
+let timerSec = 3600;
+let timerHandle = null;
+
+function playFid(fid, btnEl) {
+  if (curAudio) { curAudio.pause(); curAudio = null; }
+  document.querySelectorAll('.audio-btn.playing').forEach(b => b.classList.remove('playing'));
+  const src = (window.AUDIO_B64 && window.AUDIO_B64[fid])
+    ? ('data:audio/mpeg;base64,' + window.AUDIO_B64[fid])
+    : ('./audio/ex_' + fid + '.mp3');
+  const audio = new Audio(src);
+  const rate = parseFloat(document.getElementById('rateSelect').value) || 1.0;
+  if ('preservesPitch' in audio) audio.preservesPitch = true;
+  if ('webkitPreservesPitch' in audio) audio.webkitPreservesPitch = true;
+  audio.playbackRate = rate;
+  if (btnEl) btnEl.classList.add('playing');
+  curAudio = audio;
+  audio.onended = () => { if (btnEl) btnEl.classList.remove('playing'); curAudio = null; };
+  audio.play().catch(() => { if (btnEl) btnEl.classList.remove('playing'); });
+}
+
+function toggleSprintPanel() {
+  const p = document.getElementById('sprintPanel');
+  p.style.display = p.style.display === 'none' ? 'block' : 'none';
+}
+
+function renderSprintGuide() {
+  document.getElementById('sprintNomBox').innerHTML = SPRINT.nomPrenom.map(it => `
+    <div class="space-y-0.5">
+      <button class="audio-btn" onclick="playFid('${it.fid}', this)">🔊 ${it.txt}</button>
+      <div class="text-xs text-[var(--muted-foreground)]">${it.cn}</div>
+    </div>
+  `).join('');
+
+  document.getElementById('sprintAgeBox').innerHTML = SPRINT.agePron.map(it => `
+    <button class="audio-btn" onclick="playFid('${it.fid}', this)">🔊 ${it.mark}</button>
+  `).join('');
+
+  const pBtn = document.getElementById('sprintPaulBtn');
+  pBtn.onclick = function() { playFid(SPRINT.paulText.fid, this); };
+  document.getElementById('sprintPaulTxt').textContent = SPRINT.paulText.full;
+  document.getElementById('sprintPaulCn').textContent = SPRINT.paulText.cn;
+
+  document.getElementById('sprintPersonsBox').innerHTML = SPRINT.bilanPersons.map(it => `
+    <div class="p-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] space-y-1">
+      <div class="text-xs font-bold">${it.title}</div>
+      <button class="audio-btn" onclick="playFid('${it.fid}', this)">🔊 ${it.txt}</button>
+    </div>
+  `).join('');
+}
+
+function toggleTimer() {
+  const btn = document.getElementById('timerBtn');
+  if (timerHandle) {
+    clearInterval(timerHandle);
+    timerHandle = null;
+    btn.textContent = '继续计时';
+    return;
+  }
+  btn.textContent = '暂停计时';
+  timerHandle = setInterval(() => {
+    if (timerSec > 0) timerSec--;
+    const m = String(Math.floor(timerSec / 60)).padStart(2, '0');
+    const s = String(timerSec % 60).padStart(2, '0');
+    document.getElementById('timerDisplay').textContent = `⏱ ${m}:${s}`;
+    if (timerSec === 0) { clearInterval(timerHandle); timerHandle = null; gradeFullExam(); }
+  }, 1000);
+}
+
+function switchExamSet(setKey) {
+  curSet = setKey;
+  ['C', 'A', 'B'].forEach(k => {
+    document.getElementById('btnSet' + k).className = setKey === k
+      ? 'px-3 py-1.5 rounded-lg font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]'
+      : 'px-2.5 py-1.5 rounded-lg font-semibold bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)]';
+  });
+  timerSec = setKey === 'C' ? 3600 : 1800;
+  document.getElementById('timerDisplay').textContent = setKey === 'C' ? '⏱ 60:00' : '⏱ 30:00';
+  renderExam();
+}
+
+function renderExam() {
+  const ex = EXAMS[curSet];
+  document.getElementById('examTitle').textContent = ex.title;
+  document.getElementById('examSub').textContent = ex.subtitle;
+  document.getElementById('liveScoreBadge').textContent = '待批改 · 满分 20 分';
+  document.getElementById('scoreReport').style.display = 'none';
+
+  document.getElementById('ex1Box').innerHTML = ex.ex1_spell.map((it, i) => `
+    <div class="p-3 rounded-xl bg-[var(--secondary)] border border-[var(--border)] space-y-2">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-semibold">${it.prompt}</span>
+        <button class="audio-btn" onclick="playFid('${it.fid}', this)">🔊 播放拼读</button>
+      </div>
+      <input type="text" id="ex1_${i}" placeholder="输入听到的法语单词…" class="w-full bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-xs outline-none" />
+      <div id="fb_ex1_${i}" class="text-xs font-semibold"></div>
+    </div>
+  `).join('');
+
+  document.getElementById('ex2Box').innerHTML = ex.ex2_listen_num.map((it, i) => `
+    <div class="p-3 rounded-xl bg-[var(--secondary)] border border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 flex-wrap">
+        <button class="audio-btn" onclick="playFid('${it.fid}', this)">🔊 听录音</button>
+        <span class="text-xs font-semibold">${it.label}</span>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <input type="text" id="ex2_${i}" placeholder="填写听到的内容…" class="w-56 bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-xs outline-none" />
+        <span id="fb_ex2_${i}" class="text-xs font-semibold"></span>
+      </div>
+    </div>
+  `).join('');
+
+  document.getElementById('ex3Box').innerHTML = ex.ex3_num_letters.map((it, i) => `
+    <div class="p-2.5 rounded-xl bg-[var(--secondary)] border border-[var(--border)] space-y-1">
+      <div class="flex items-center gap-2">
+        <strong class="text-sm w-10">${it.num} →</strong>
+        <input type="text" id="ex3_${i}" placeholder="用法语字母拼写…" class="flex-1 bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2.5 py-1 text-xs outline-none" />
+      </div>
+      <div id="fb_ex3_${i}" class="text-xs font-semibold"></div>
+    </div>
+  `).join('');
+
+  document.getElementById('ex4Box').innerHTML = ex.ex4_gender.map((it, i) => `
+    <div class="p-2.5 rounded-xl bg-[var(--secondary)] border border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
+      <div class="text-xs">
+        <span class="px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] font-semibold mr-2">${it.dir}</span>
+        <strong>${it.given}</strong> →
+      </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <input type="text" id="ex4_${i}" placeholder="写出对应法语词…" class="w-44 bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2.5 py-1 text-xs outline-none" />
+        <span id="fb_ex4_${i}" class="text-xs font-semibold"></span>
+      </div>
+    </div>
+  `).join('');
+
+  document.getElementById('ex5Box').innerHTML = ex.ex5_verbs.map((it, i) => `
+    <div class="p-2.5 rounded-xl bg-[var(--secondary)] border border-[var(--border)] space-y-1">
+      <div class="text-xs font-semibold">${it.q}</div>
+      <div class="flex flex-wrap items-center gap-2">
+        <input type="text" id="ex5_${i}" placeholder="填入动词变位（否定需含 ne/n' … pas）" class="w-64 bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-2.5 py-1 text-xs outline-none" />
+        <span id="fb_ex5_${i}" class="text-xs font-semibold"></span>
+      </div>
+    </div>
+  `).join('');
+
+  document.getElementById('ex6Box').innerHTML = ex.ex6_questions.map((it, i) => `
+    <div class="p-3 rounded-xl bg-[var(--secondary)] border border-[var(--border)] space-y-1.5">
+      <div class="text-xs font-semibold">${i + 1}. ${it.cue}</div>
+      <input type="text" id="ex6_${i}" placeholder="写出完整的法语问句…" class="w-full bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-3 py-1.5 text-xs outline-none" />
+      <div id="fb_ex6_${i}" class="text-xs font-semibold"></div>
+    </div>
+  `).join('');
+
+  const w = ex.ex7_writing;
+  document.getElementById('ex7Box').innerHTML = `
+    <div class="p-3.5 rounded-xl bg-[var(--secondary)] border border-[var(--border)] space-y-2">
+      <div class="text-xs font-bold">${w.cardTitle}</div>
+      <ul class="grid grid-cols-1 sm:grid-cols-2 gap-1 text-xs text-[var(--muted-foreground)] list-disc pl-4">
+        ${w.bullets.map(b => `<li>${b}</li>`).join('')}
+      </ul>
+      <textarea id="ex7_text" rows="4" placeholder="在此用完整法语句子写出你的人物介绍…" class="w-full bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] rounded-lg p-3 text-xs outline-none"></textarea>
+      <div id="fb_ex7" class="space-y-1.5 text-xs"></div>
+    </div>
+  `;
+
+  document.getElementById('oralSimBox').innerHTML = ex.oral_sim.map((turn, i) => `
+    <div class="p-3 rounded-xl bg-[var(--secondary)] border border-[var(--border)] space-y-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold">关卡 ${i + 1}</span>
+          <button class="audio-btn" onclick="playFid('${turn.q_fid}', this)">🔊 听考官指令/提问</button>
+          <span class="text-xs text-[var(--muted-foreground)]">${turn.cn}</span>
+        </div>
+        <button onclick="document.getElementById('oral_ans_${i}').style.display='block'" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-[var(--card)] border border-[var(--border)]">💡 查看并听满分范答</button>
+      </div>
+      <div id="oral_ans_${i}" style="display:none" class="pt-2 border-t border-[var(--border)] space-y-1 text-xs">
+        <div><strong>考官法语原文：</strong>${turn.q}</div>
+        <div class="flex flex-wrap items-center gap-2">
+          <strong>高分应答模板：</strong><span>${turn.sample}</span>
+          <button class="audio-btn" onclick="playFid('${turn.s_fid}', this)">🔊 听自然连读范答</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function normBase(s) {
+  return (s || '').trim().toLowerCase()
+    .replace(/’/g, "'")
+    .replace(/[?.!,;:]/g, '')
+    .replace(/\s*-\s*/g, '-')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function normQuestion(s) {
+  return normBase(s).replace(/-/g, ' ').replace(/\s+/g, ' ');
+}
+
+function markInput(inputId, ok) {
+  const el = document.getElementById(inputId);
+  el.classList.remove('ans-ok', 'ans-bad');
+  el.classList.add(ok ? 'ans-ok' : 'ans-bad');
+}
+
+function gradeFullExam() {
+  const ex = EXAMS[curSet];
+  let p1 = 0, p2 = 0, p3 = 0;
+
+  ex.ex1_spell.forEach((it, i) => {
+    const val = document.getElementById(`ex1_${i}`).value.trim().toUpperCase();
+    const ok = val === it.word.toUpperCase();
+    if (ok) p1 += 0.5;
+    markInput(`ex1_${i}`, ok);
+    document.getElementById(`fb_ex1_${i}`).innerHTML = ok
+      ? `✅ +0.5 pt (${it.word})`
+      : `❌ 0 pt · 正确答案：<strong>${it.word}</strong>（${it.hint}）`;
+  });
+
+  ex.ex2_listen_num.forEach((it, i) => {
+    const val = document.getElementById(`ex2_${i}`).value.replace(/\s+/g, '').toLowerCase();
+    const ok = it.ans.some(a => a.toLowerCase() === val);
+    if (ok) p1 += 0.5;
+    markInput(`ex2_${i}`, ok);
+    document.getElementById(`fb_ex2_${i}`).innerHTML = ok
+      ? `✅ +0.5 · ${it.transcript}`
+      : `❌ 原文：<strong>${it.transcript}</strong>`;
+  });
+
+  ex.ex3_num_letters.forEach((it, i) => {
+    const val = normBase(document.getElementById(`ex3_${i}`).value);
+    const ok = it.ans.some(a => normBase(a) === val);
+    if (ok) p2 += 0.5;
+    markInput(`ex3_${i}`, ok);
+    document.getElementById(`fb_ex3_${i}`).innerHTML = (ok ? `✅ +0.5 · ` : `❌ 标准拼写：<strong>${it.show}</strong> `) +
+      `<button class="audio-btn" onclick="playFid('${it.fid}', this)">🔊 听读音</button>`;
+  });
+
+  ex.ex4_gender.forEach((it, i) => {
+    const val = normBase(document.getElementById(`ex4_${i}`).value);
+    const ok = it.ans.some(a => normBase(a) === val);
+    if (ok) p2 += 0.5;
+    markInput(`ex4_${i}`, ok);
+    document.getElementById(`fb_ex4_${i}`).innerHTML = (ok ? `✅ +0.5 (${it.note}) ` : `❌ 应填：<strong>${it.ans[0]}</strong> (${it.note}) `) +
+      `<button class="audio-btn" onclick="playFid('${it.fid}', this)">🔊 听整句</button>`;
+  });
+
+  ex.ex5_verbs.forEach((it, i) => {
+    const val = normBase(document.getElementById(`ex5_${i}`).value);
+    const ok = it.ans.some(a => normBase(a) === val);
+    if (ok) p2 += 0.5;
+    markInput(`ex5_${i}`, ok);
+    document.getElementById(`fb_ex5_${i}`).innerHTML = (ok ? `✅ +0.5 · ${it.full} ` : `❌ 正确答案：<strong>${it.ans[0]}</strong> → ${it.full}（${it.note}） `) +
+      `<button class="audio-btn" onclick="playFid('${it.fid}', this)">🔊 听整句连读</button>`;
+  });
+
+  ex.ex6_questions.forEach((it, i) => {
+    const val = normQuestion(document.getElementById(`ex6_${i}`).value);
+    const ok = it.ans.some(a => normQuestion(a) === val);
+    if (ok) p3 += 0.5;
+    markInput(`ex6_${i}`, ok);
+    document.getElementById(`fb_ex6_${i}`).innerHTML = (ok ? `✅ +0.5 · 标准示范：${it.model} ` : `❌ 参考满分问句：<strong>${it.model}</strong>（${it.note}） `) +
+      `<button class="audio-btn" onclick="playFid('${it.fid}', this)">🔊 听问句原声</button>`;
+  });
+
+  const w = ex.ex7_writing;
+  const essay = (document.getElementById('ex7_text').value || '').replace(/’/g, "'");
+  let wPts = 0;
+  const rubricHtml = w.checks.map(chk => {
+    const re = new RegExp(chk.regex, 'i');
+    const hit = re.test(essay);
+    if (hit) wPts += 0.5;
+    return `<span class="inline-block px-2 py-0.5 rounded mr-1.5 mb-1 font-semibold border border-[var(--border)] bg-[var(--card)]">${hit ? '✅ +0.5' : '❌ 漏/错'} ${chk.label}</span>`;
+  }).join('');
+  const ageTrap = /(il|elle|ils|elles)\s+(est|sont)\s+\d+\s+ans/i.test(essay);
+  if (ageTrap && wPts >= 0.5) wPts -= 0.5;
+  p3 += wPts;
+
+  document.getElementById('fb_ex7').innerHTML = `
+    <div class="font-bold">写作采分点自检得分：${wPts.toFixed(1)} / 3.0 pts ${ageTrap ? '（⚠️ 检测到误用 être 表达年龄，已扣 0.5 分！表达年龄必须用 avoir！）' : ''}</div>
+    <div>${rubricHtml}</div>
+    <div class="pt-1 flex flex-wrap items-center gap-2">
+      <strong>满分参考范文：</strong><span>${w.model}</span>
+      <button class="audio-btn" onclick="playFid('${w.fid}', this)">🔊 听范文整段原声连读</button>
+    </div>
+  `;
+
+  const total = p1 + p2 + p3;
+  document.getElementById('pt1Score').textContent = `${p1.toFixed(1)} / 5.0 pts`;
+  document.getElementById('pt2Score').textContent = `${p2.toFixed(1)} / 9.0 pts`;
+  document.getElementById('pt3Score').textContent = `${p3.toFixed(1)} / 6.0 pts`;
+  document.getElementById('liveScoreBadge').textContent = `总分：${total.toFixed(1)} / 20`;
+
+  const comment = total >= 17 ? '🏆 Très bien ! 11月12日周四笔试稳冲 18+/20！'
+    : total >= 14 ? '👍 Bien ! 核心语法扎实，把标 ❌ 的细节听读两遍，周四稳拿高分！'
+    : total >= 10 ? '💪 Assez bien ! 已过及格线，重点复盘动词词尾 -ent、复数 Ils ont 与 70–99 数字拼写！'
+    : '📚 抓紧考前黄金时间！先把上方「4大隐藏考点」点读熟记，再重刷一遍本卷！';
+
+  const rep = document.getElementById('scoreReport');
+  rep.style.display = 'block';
+  rep.innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="text-lg font-bold">📊 本次模考成绩单：${total.toFixed(1)} / 20 分</div>
+      <div class="text-xs font-semibold">听力 ${p1.toFixed(1)}/5 · 词汇变位 ${p2.toFixed(1)}/9 · 提问写作 ${p3.toFixed(1)}/6</div>
+    </div>
+    <p class="text-xs text-[var(--muted-foreground)]">${comment}</p>
+  `;
+  rep.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function resetExam() { renderExam(); }
+renderSprintGuide();
+renderExam();
+
+</script>
+</body>
+</html>
